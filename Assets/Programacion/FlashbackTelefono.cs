@@ -24,6 +24,11 @@ public class FlashbackTelefono : MonoBehaviour
 
     void AlTerminarRecuerdo(PlayableDirector director)
     {
+        if (NivelCulpa.instancia != null)
+        {
+            NivelCulpa.instancia.SubirCulpa();
+        }
+
         if (telefono != null)
         {
             telefono.DevolverControl();
