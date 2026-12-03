@@ -36,6 +36,15 @@ namespace LoQueCallaste.Editor
             EditorApplication.EnterPlaymode();
         }
 
+        public static void RunIntegrated()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
+            if (!Object.FindFirstObjectByType<ObjectMemoryPresentation>())
+                throw new InvalidOperationException("Example no contiene la integración de cinemáticas.");
+            SessionState.SetBool(Pending, true);
+            EditorApplication.EnterPlaymode();
+        }
+
         private static void Check(bool value, string label)
         {
             if (!value) throw new InvalidOperationException(label);

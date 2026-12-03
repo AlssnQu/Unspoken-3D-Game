@@ -1,0 +1,53 @@
+# Ejecutar audio y cinemáticas en el equipo
+
+Usar Unity **6000.3.23f1**. Abrir la carpeta del repositorio que contiene `Assets`, `Packages` y `ProjectSettings`. Unity instalará las dependencias declaradas por el equipo. Los modelos, texturas, WAV y archivos `.meta` de esta entrega están incluidos: no es necesario ejecutar el generador de voces ni instalar complementos de audio para probarla.
+
+## Mientras el PR está en revisión
+
+Con los cambios propios guardados, traer la rama asignada a Marco:
+
+```bash
+git fetch origin
+git checkout feat-configurar-el-sistema-de-audio-espacial-3d-y-reverb-en-zonas
+git pull --ff-only origin feat-configurar-el-sistema-de-audio-espacial-3d-y-reverb-en-zonas
+```
+
+Después de que AlssnQu fusione el PR, bastará sincronizar `main` siguiendo el flujo del equipo.
+
+## Probar en el juego principal
+
+Abrir `Assets/Scenes/MainMenu.unity` y ejecutar Play, o abrir directamente `Assets/Scenes/Example.unity`.
+
+- La primera activación de la linterna con **F** reproduce su presentación. Al terminar, conserva el estado encendido y devuelve los controles. Los siguientes encendidos no repiten la cinemática.
+- Interactuar con el **teléfono que colocó Daya**, usando E o clic y el raycast existente, inicia la inspección del celular. Después invoca el evento original del equipo y reproduce el recuerdo con su fundido, subtítulos y señales de texto. Al terminar, el teléfono se retira y regresa el movimiento.
+- Las cuatro presentaciones también se pueden probar en Play desde **Marco > Cinemáticas > Probar en Play**. Esta opción es del editor; no añade teclas de laboratorio ni instrucciones de depuración al juego publicado.
+
+La cinemática conserva los estados anteriores de cámara, HUD, movimiento, mezcla y luces. Los objetos siguen una referencia de cámara independiente de la escala del jugador para evitar deformar las manos.
+
+## Notas y mochila
+
+Las presentaciones están listas y se pueden ejecutar desde el menú anterior o las escenas de revisión. Su colocación narrativa definitiva en el colegio corresponde a los objetos que prepare el equipo; esta entrega no inventa ubicaciones nuevas en el mapa.
+
+Para conectar un objeto definitivo: poner collider y la etiqueta `Interactable` que usa el raycast del equipo, agregar `CinematicPropTrigger` en el mismo GameObject que recibe `Interactuar`, asignar la presentación de la escena y usar `shotIndex = 2` para notas o `3` para mochila. También están disponibles los métodos públicos `PlayNotes()` y `PlayBackpack()` para eventos.
+
+## Escenas de revisión
+
+`Assets/Marco/Scenes/ObjectCinematicsReview.unity` y `PhoneCinematicsReview.unity` conservan el decorado aislado para revisar encuadres y sonidos. Allí, **6/7/8/9** seleccionan objeto, Retroceso omite, P cambia de escena y V activa las voces sintéticas de referencia.
+
+El guion y las voces sintéticas son provisionales; están silenciadas por defecto. Los sonidos de título y frase permanecen activos y respetan el volumen de efectos. Los créditos del rig están en `Cinematics/Hands/CREDITS.txt` y los de audio en `Audio/Curated/CREDITS.md`. La fotografía ficticia y su prompt están en `Cinematics/RecuerdoEscolar-v2*`.
+
+## Compilar y comprobar
+
+**Marco > Cinemáticas > Compilar juego del equipo** compila las escenas habilitadas en Build Settings a `Builds/Unspoken-Windows/Unspoken.exe`. No cambia la lista de escenas del equipo. La compilación de revisión separada sale en `Builds/RevisionCinematicas`.
+
+Las salidas `Builds`, `Library`, `Temp` y `Logs` no se deben subir. El código, los recursos y sus `.meta` son la entrega compartida.
+
+Con el editor cerrado, se pueden ejecutar por línea de comandos:
+
+- `LoQueCallaste.Editor.ObjectCinematicsReview.RunIntegrated`: las cuatro presentaciones sobre `Example` real.
+- `LoQueCallaste.Editor.PhoneIntegrationReview.RunIntegrated`: interacción, recuerdo y devolución de control del teléfono.
+- `LoQueCallaste.Editor.MainGameplayCinematicsReview.Run`: dependencias y primera activación de linterna; contratos de notas y mochila.
+
+Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
+
+La integración utiliza una copia del Timeline del equipo, conservando sus pistas y enlaces, para añadir el diálogo opcional. El Timeline original y los scripts `TelefonoTrigger`, `FlashbackTelefono`, `Linterna` y `JugadorMovimiento` permanecen sin modificar. No se cambian el mapa, el punto de inicio, la escala ni el FOV de su jugador.

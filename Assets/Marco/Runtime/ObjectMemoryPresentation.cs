@@ -44,6 +44,7 @@ namespace LoQueCallaste
         public Image topBar, bottomBar;
         public Text title, caption;
         public PlayableDirector teamPhoneDirector;
+        public PlayableAsset originalPhoneTimeline;
         public bool previewKeys = true;
         [Tooltip("Activa las voces sintéticas de referencia. Desactivadas en la presentación artística.")]
         public bool reviewVoicesEnabled;

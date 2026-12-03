@@ -55,6 +55,15 @@ namespace LoQueCallaste.Editor
             EditorApplication.EnterPlaymode();
         }
 
+        public static void RunIntegrated()
+        {
+            MainCinematicsDelivery.IntegrateAndVerify();
+            SessionState.SetBool(Pending, true);
+            SessionState.SetInt(Pending + ".start", 0);
+            SessionState.SetInt(Pending + ".end", 4);
+            EditorApplication.EnterPlaymode();
+        }
+
         private static void Check(bool ok, string name)
         {
             if (!ok) throw new InvalidOperationException(name);
@@ -123,10 +132,12 @@ namespace LoQueCallaste.Editor
                         "Narración sintética mono a 48 kHz " + shot);
                     Check(presentation.voice.isPlaying, "Primera línea reproduciéndose " + shot);
                     Check(presentation.view.fieldOfView < originalFov, "Acercamiento óptico " + shot);
+                    Check((item.model.lossyScale - Vector3.one).sqrMagnitude < .0001f,
+                        "Proporciones independientes de la escala del jugador " + shot);
                     Check(presentation.titleCue.PlayCount + presentation.captionCue.PlayCount == textCountBefore + 2,
                         "Una señal de título y una de primera frase sin repetición " + shot);
                     float lit = Capture(shot);
-                    if (shot == 0)
+                    if (shot == 0 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ObjectCinematicsReview")
                     {
                         var light = item.practical;
                         Debug.Log("FLASHLIGHT_RAY origin=" + light.transform.position + " direction=" + light.transform.forward
@@ -195,7 +206,7 @@ namespace LoQueCallaste.Editor
                 RenderTexture.active = render;
                 image.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                 image.Apply();
-                string directory = Path.GetFullPath("../output/integracion-marco/Cinemáticas");
+                string directory = Path.GetFullPath("Builds/Verification/" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, fileName ?? ("objeto-" + index + ".png")), image.EncodeToPNG());
                 var pixels = image.GetPixels32();

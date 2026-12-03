@@ -22,10 +22,33 @@ namespace LoQueCallaste.Editor
         [MenuItem("Marco/Cinemáticas/Preparar cuatro recuerdos")]
         public static void Build() { BuildScene("Assets/Scenes/Example.unity", ScenePath); }
         public static void BuildPhoneReview() { BuildScene("Assets/Scenes/Example.unity", "Assets/Marco/Scenes/PhoneCinematicsReview.unity"); }
-        private static void BuildScene(string sourcePath, string destinationPath)
+        [MenuItem("Marco/Cinemáticas/Integrar en Example")]
+        public static void IntegrateMain() { BuildScene("Assets/Scenes/Example.unity", "Assets/Scenes/Example.unity", false); }
+        private static void BuildScene(string sourcePath, string destinationPath, bool review = true)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.OpenScene(sourcePath);
+            var previous = Object.FindFirstObjectByType<ObjectMemoryPresentation>();
+            if (previous)
+            {
+                var bridge = previous.GetComponent<PhoneCinematicBridge>();
+                var trigger = Object.FindFirstObjectByType<TelefonoTrigger>();
+                if (bridge && trigger && Enumerable.Range(0, trigger.alMarcar.GetPersistentEventCount())
+                    .Any(index => trigger.alMarcar.GetPersistentTarget(index) == bridge))
+                    trigger.alMarcar = bridge.originalDialEvent;
+                var director = previous.teamPhoneDirector;
+                string previousPath = director && director.playableAsset ? AssetDatabase.GetAssetPath(director.playableAsset) : "";
+                bool ownTimeline = previousPath.StartsWith("Assets/Marco/Cinematics/IntegratedPhoneMemory-")
+                    || previousPath == "Assets/Marco/Cinematics/VoicedPhoneMemory.playable";
+                if (director && previous.originalPhoneTimeline && ownTimeline)
+                {
+                    if (director.playableAsset && director.playableAsset != previous.originalPhoneTimeline)
+                        foreach (var output in director.playableAsset.outputs)
+                            if (output.sourceObject) director.ClearGenericBinding(output.sourceObject);
+                    director.playableAsset = previous.originalPhoneTimeline;
+                }
+                Object.DestroyImmediate(previous.gameObject);
+            }
             dark = Material("Objeto oscuro", new Color(.025f, .035f, .04f));
             metal = Material("Metal gastado", new Color(.25f, .29f, .28f));
             paper = Material("Papel envejecido", new Color(.71f, .66f, .48f));
@@ -39,13 +62,21 @@ namespace LoQueCallaste.Editor
             var player = Object.FindFirstObjectByType<JugadorMovimiento>();
             var view = player.GetComponentInChildren<Camera>();
             var teamPhone = Object.FindFirstObjectByType<TelefonoTrigger>();
-            Vector3 referenceOrigin = ReferenceCorridorSet.Build(view, player, teamPhone);
-            ReferenceCinematicLook.Apply(view, referenceOrigin);
+            if (review)
+            {
+                Vector3 referenceOrigin = ReferenceCorridorSet.Build(view, player, teamPhone);
+                ReferenceCinematicLook.Apply(view, referenceOrigin);
+            }
             const int viewModelMask = 1 << 31;
-            foreach (var sceneLight in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-                sceneLight.cullingMask &= ~viewModelMask;
+            if (review)
+                foreach (var sceneLight in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    sceneLight.cullingMask &= ~viewModelMask;
+            var root = new GameObject("Presentaciones de recuerdos · Marco");
+            var rig = new GameObject("Anclaje de objetos en primera persona").AddComponent<CinematicViewRig>();
+            rig.transform.SetParent(root.transform, false);
+            rig.target = view; rig.RefreshPose();
             var fill = new GameObject("Luz suave de inspección").AddComponent<Light>();
-            fill.transform.SetParent(view.transform, false);
+            fill.transform.SetParent(rig.transform, false);
             fill.transform.localPosition = new Vector3(-.3f, .2f, .15f);
             fill.type = LightType.Point;
             fill.range = 1.8f;
@@ -53,8 +84,8 @@ namespace LoQueCallaste.Editor
             fill.color = new Color(.92f, .88f, .8f);
             fill.cullingMask = viewModelMask;
             fill.shadows = LightShadows.None;
-            var root = new GameObject("Presentaciones de recuerdos · Marco");
             var presentation = root.AddComponent<ObjectMemoryPresentation>();
+            presentation.previewKeys = review;
             presentation.view = view;
             presentation.inspectionLight = fill;
             presentation.walkthroughBeam = view.transform.Find("Haz cálido de recorrido")?.GetComponent<Light>();
@@ -74,10 +105,17 @@ namespace LoQueCallaste.Editor
             presentation.mix = Object.FindFirstObjectByType<SchoolAudioDirector>();
             presentation.controls = new Behaviour[] { player, view.GetComponent<Interaccion>(),
                 player.GetComponentInChildren<Linterna>(), player.GetComponent<PlayerAudioLink>() };
+            if (!review)
+            {
+                var firstLight = root.AddComponent<FirstFlashlightCinematic>();
+                firstLight.presentation = presentation; firstLight.flashlight = presentation.playerFlashlight;
+                firstLight.movement = player;
+            }
             var phone = Object.FindFirstObjectByType<FlashbackTelefono>();
             if (phone)
             {
                 presentation.teamPhoneDirector = phone.directorRecuerdo;
+                presentation.originalPhoneTimeline = phone.directorRecuerdo.playableAsset;
                 var bridge = root.AddComponent<PhoneCinematicBridge>();
                 bridge.presentation = presentation;
                 bridge.player = player;
@@ -103,14 +141,14 @@ namespace LoQueCallaste.Editor
                     .Append(new SchoolAudioDirector.Channel { source = voice, bus = SchoolAudioDirector.Bus.Dialogue, authoredVolume = .48f }).ToArray();
             CreateFoley("paper_unfold_soft", false);
             CreateFoley("bag_zipper_soft", true);
-            if (phone) BuildVoicedPhone(phone.directorRecuerdo, root.transform, presentation.mix);
+            if (phone) BuildVoicedPhone(phone.directorRecuerdo, root.transform, presentation.mix, !review);
             presentation.phoneDialogue = GameObject.Find("Voces de la llamada · revisión")?.GetComponent<AudioSource>();
             presentation.SetReviewVoices(false);
             presentation.shots = new ObjectMemoryPresentation.Shot[4];
-            presentation.shots[0] = Flashlight(view.transform);
-            presentation.shots[1] = Phone(view.transform);
-            presentation.shots[2] = Notes(view.transform);
-            presentation.shots[3] = Backpack(view.transform);
+            presentation.shots[0] = Flashlight(rig.transform);
+            presentation.shots[1] = Phone(rig.transform);
+            presentation.shots[2] = Notes(rig.transform);
+            presentation.shots[3] = Backpack(rig.transform);
             presentation.shots[2].reveal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Marco/Cinematics/paper_unfold_soft.wav");
             presentation.shots[3].reveal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Marco/Cinematics/bag_zipper_soft.wav");
             string[] voiceNames = { "flashlight", "phone", "notes", "backpack" };
@@ -186,7 +224,7 @@ namespace LoQueCallaste.Editor
                 shot.model.gameObject.SetActive(false);
             }
             AssetDatabase.SaveAssets();
-            EditorSceneManager.SaveScene(scene, destinationPath, true);
+            EditorSceneManager.SaveScene(scene, destinationPath, review);
             EditorSceneManager.OpenScene(destinationPath);
             Debug.Log("MARCO_FOUR_CINEMATICS_READY");
         }
@@ -194,7 +232,7 @@ namespace LoQueCallaste.Editor
         [MenuItem("Marco/Cinemáticas/Compilar demo local")]
         public static void BuildWindows()
         {
-            string output = Path.GetFullPath("../output/integracion-marco/Cinemáticas/Windows/Unspoken-Cinematicas.exe");
+            string output = Path.GetFullPath("Builds/RevisionCinematicas/Unspoken-Cinematicas.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -215,18 +253,41 @@ namespace LoQueCallaste.Editor
             BuildWindows();
         }
 
-        private static void BuildVoicedPhone(PlayableDirector director, Transform parent, SchoolAudioDirector mix)
+        private static void BuildVoicedPhone(PlayableDirector director, Transform parent, SchoolAudioDirector mix, bool preserveOriginal)
         {
             var victim = Voice("victim_help");
             var teacher = Voice("teacher_reply");
-            string path = "Assets/Marco/Cinematics/VoicedPhoneMemory.playable";
+            var original = director.playableAsset as TimelineAsset;
+            string originalPath = original ? AssetDatabase.GetAssetPath(original) : "";
+            double originalDuration = original ? original.duration : 0;
+            string path = preserveOriginal
+                ? "Assets/Marco/Cinematics/IntegratedPhoneMemory-" + AssetDatabase.GetAssetDependencyHash(originalPath).ToString().Substring(0,8) + ".playable"
+                : "Assets/Marco/Cinematics/VoicedPhoneMemory.playable";
             var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
             if (!timeline)
             {
-                timeline = ScriptableObject.CreateInstance<TimelineAsset>();
-                AssetDatabase.CreateAsset(timeline, path);
+                if (preserveOriginal && original)
+                {
+                    if (!AssetDatabase.CopyAsset(originalPath, path)) throw new InvalidOperationException("No se pudo copiar el Timeline del equipo.");
+                    timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
+                }
+                else
+                {
+                    timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+                    AssetDatabase.CreateAsset(timeline, path);
+                }
             }
-            var track = timeline.GetOutputTracks().OfType<AudioTrack>().FirstOrDefault();
+            if (preserveOriginal && original)
+            {
+                var originalTracks = original.GetOutputTracks().ToArray();
+                var copiedTracks = timeline.GetOutputTracks().ToArray();
+                for (int i = 0; i < originalTracks.Length; i++)
+                {
+                    var binding = director.GetGenericBinding(originalTracks[i]);
+                    if (binding) director.SetGenericBinding(copiedTracks[i], binding);
+                }
+            }
+            var track = timeline.GetOutputTracks().OfType<AudioTrack>().FirstOrDefault(item => item.name == "Diálogo sintético de revisión");
             if (!track) track = timeline.CreateTrack<AudioTrack>(null, "Diálogo sintético de revisión");
             foreach (var oldClip in track.GetClips().ToArray()) track.DeleteClip(oldClip);
             var first = track.CreateClip(victim);
@@ -236,7 +297,7 @@ namespace LoQueCallaste.Editor
             second.start = first.end + .8;
             second.duration = teacher.length;
             timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
-            timeline.fixedDuration = second.end + 1.2;
+            timeline.fixedDuration = Math.Max(originalDuration, second.end + 1.2);
             EditorUtility.SetDirty(timeline);
             var source = new GameObject("Voces de la llamada · revisión").AddComponent<AudioSource>();
             source.transform.SetParent(parent, false);
