@@ -240,8 +240,3 @@ namespace LoQueCallaste.Editor
         }
     }
 }
-
-
-
-
-

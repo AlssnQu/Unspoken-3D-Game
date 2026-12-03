@@ -125,6 +125,3 @@ namespace LoQueCallaste.Editor
         }
     }
 }
-
-
-

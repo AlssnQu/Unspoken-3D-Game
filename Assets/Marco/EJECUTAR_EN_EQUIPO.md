@@ -51,3 +51,5 @@ Con el editor cerrado, se pueden ejecutar por línea de comandos:
 Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
 
 La integración utiliza una copia del Timeline del equipo, conservando sus pistas y enlaces, para añadir el diálogo opcional. El Timeline original y los scripts `TelefonoTrigger`, `FlashbackTelefono`, `Linterna` y `JugadorMovimiento` permanecen sin modificar. No se cambian el mapa, el punto de inicio, la escala ni el FOV de su jugador.
+
+La comparación histórica del mapa utiliza una escena temporal obtenida con `git show 44c5de9:Assets/Scenes/Example.unity > Assets/Marco/Scenes/TeamBaselineValidation.unity` en Git Bash. Después se ejecuta `MainScenePreservationReview.Run` en modo batch y se retiran esa escena temporal y su `.meta`; no forman parte del juego ni de la entrega.
