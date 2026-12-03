@@ -1,0 +1,82 @@
+[
+  {
+    "file": "backpack_first.wav",
+    "sha256": "3BCC5BF7DF37665121DAD3E0778CE167F3F6593AE20EA41D63CD295B0824588A",
+    "clippedSamples": 0.0,
+    "peakDbfs": -3.1537310767154114,
+    "seconds": 4.8320625,
+    "rmsDbfs": -24.251030242062896
+  },
+  {
+    "file": "backpack_second.wav",
+    "sha256": "4C69BE621496E6996BD2243008FA5B3D79F5913FEC572E6EE224D4F476D612F9",
+    "clippedSamples": 0.0,
+    "peakDbfs": -5.276234290230119,
+    "seconds": 3.0271875,
+    "rmsDbfs": -24.88685869931688
+  },
+  {
+    "file": "flashlight_first.wav",
+    "sha256": "43F610E5DC8DACA36D1429953F5B6EFF24555385C2C572A0A3A1DF390206A7CA",
+    "clippedSamples": 0.0,
+    "peakDbfs": -4.824917732255291,
+    "seconds": 2.643625,
+    "rmsDbfs": -24.545476930017056
+  },
+  {
+    "file": "flashlight_second.wav",
+    "sha256": "25F2FF812496B33B394636CE22AF9B6A3AA9F9964CB8C21777BE8AF0CB031FF4",
+    "clippedSamples": 0.0,
+    "peakDbfs": -4.461661766469848,
+    "seconds": 2.693625,
+    "rmsDbfs": -25.391255615089104
+  },
+  {
+    "file": "notes_first.wav",
+    "sha256": "0171531CAB30C14784220E27BF6D5A67EA975B0555A8F7597DE149280700EA4E",
+    "clippedSamples": 0.0,
+    "peakDbfs": -4.258484039979532,
+    "seconds": 5.0819375,
+    "rmsDbfs": -24.372794391358845
+  },
+  {
+    "file": "notes_second.wav",
+    "sha256": "E4B02082BB4E3C8866A00AB6E779B9AF19693D3A5DBBD21D27B89766B220F028",
+    "clippedSamples": 0.0,
+    "peakDbfs": -3.5287197969721906,
+    "seconds": 2.402375,
+    "rmsDbfs": -24.905951488122806
+  },
+  {
+    "file": "phone_first.wav",
+    "sha256": "41ED933F1CD77CAACC0020C15F9CDFE6691D17556F3E1D8BE41B19190543142A",
+    "clippedSamples": 0.0,
+    "peakDbfs": -4.025753264994669,
+    "seconds": 2.583,
+    "rmsDbfs": -24.798570455496794
+  },
+  {
+    "file": "phone_second.wav",
+    "sha256": "85C9FD3447603CFF29F8D2910EBAD875D19B28E1E18DFF1293179563074E5338",
+    "clippedSamples": 0.0,
+    "peakDbfs": -6.8301299535068285,
+    "seconds": 1.892125,
+    "rmsDbfs": -27.368425379785776
+  },
+  {
+    "file": "teacher_reply.wav",
+    "sha256": "4792832F57BD493899A40F608D0AF4D6621AA33277F8D49ACAD92A2960DAD26A",
+    "clippedSamples": 0.0,
+    "peakDbfs": -4.028281785599997,
+    "seconds": 4.2069375,
+    "rmsDbfs": -24.316435504710142
+  },
+  {
+    "file": "victim_help.wav",
+    "sha256": "76FE1F1525B6598D569A9026172CC605D90C1937CE34D132F6931985BA2E3930",
+    "clippedSamples": 0.0,
+    "peakDbfs": -5.996247430493124,
+    "seconds": 5.992875,
+    "rmsDbfs": -24.674220635298305
+  }
+]

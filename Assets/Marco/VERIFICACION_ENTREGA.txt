@@ -1,0 +1,30 @@
+ENTREGA DE AUDIO Y CINEMÁTICAS — 3 DE DICIEMBRE DE 2026
+
+Unity: 6000.3.23f1.
+Base del equipo: origin/main 44c5de9 (incluye los cambios de IA del PR 45).
+Commit de integración comprobado en checkout limpio: cc89843.
+
+Resultados
+- 9 comprobaciones de integración/idempotencia de Example.
+- 86 comprobaciones de las cuatro presentaciones en Example real.
+- 21 comprobaciones del teléfono: inspección, evento original, Timeline, textos, fundido, eliminación del teléfono y devolución de control.
+- 89 comprobaciones de las escenas separadas de revisión, incluyendo señales de texto únicas y comparación de foco encendido/apagado.
+- Comparación del mapa: 605 objetos originales conservan nombre, estado, posición, rotación, escala y malla. Los objetos añadidos pertenecen al sistema de cinemáticas.
+- 293 dependencias del juego y de las revisiones tienen archivo, metadatos y GUID resolubles. Se comprobó que esas dependencias y sus .meta están versionadas en Git.
+- Checkout independiente de cc89843, sin Library inicial: importación/compilación y 8 comprobaciones de interacción aprobadas con salida 0.
+- Compilación de Windows con las escenas habilitadas del equipo: MainMenu, Example y SampleScene.
+
+Reproducir
+Ver EJECUTAR_EN_EQUIPO.md. MainGameplayCinematicsReview.Run escribe Builds/Verification/delivery-dependencies.txt y main-gameplay-result.txt.
+ObjectCinematicsReview.RunIntegrated y PhoneIntegrationReview.RunIntegrated comprueban la escena principal. ObjectCinematicsReview.Run comprueba las escenas de revisión.
+
+La integración no modifica los scripts originales de movimiento, linterna, teléfono ni flashback. La copia del Timeline mantiene sus pistas y enlaces originales y añade el diálogo opcional. Unity vuelve a serializar Example al guardar la nueva jerarquía; se verificó la conservación del mapa comparándolo con la escena anterior.
+
+Alcance para revisión
+- F inicia la presentación de linterna en su primera activación. El teléfono de Daya inicia su inspección y continúa con el evento del equipo.
+- Notas y mochila están listas para probar desde el editor y mediante CinematicPropTrigger. Sus ubicaciones narrativas definitivas todavía deben conectarse a los objetos que coloque el equipo.
+- Las voces sintéticas y el guion son referencias provisionales; las voces están silenciadas por defecto. Las señales de texto permanecen activas.
+- La aprobación final de interpretación vocal, mezcla y acabado visual requiere revisión del equipo.
+- El mapa original conserva sus advertencias de colliders con escala negativa. En ejecuciones batch, incluida la importación limpia, se observó una excepción interna de UnityEditor.Search.SearchDatabase durante IndexationOnStartup; las comprobaciones y compilaciones indicadas terminaron con salida 0. Es código del editor, no del ejecutable del juego.
+
+No se versionan Library, Temp, Logs ni los ejecutables de Builds. Los WAV, modelos, texturas, materiales, escenas, scripts y .meta necesarios sí se incluyen.

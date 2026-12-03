@@ -1,0 +1,56 @@
+{
+  "lines": [
+    {
+      "voice": "Microsoft Pablo",
+      "text": "La encendí demasiado tarde.",
+      "id": "flashlight_first"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Esta vez, voy a mirar.",
+      "id": "flashlight_second"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Otra llamada sin respuesta.",
+      "id": "phone_first"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Debí contestar.",
+      "id": "phone_second"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Reconozco la letra. Recuerdo haber apartado la mirada.",
+      "id": "notes_first"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Sus palabras siguen aquí.",
+      "id": "notes_second"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "La mochila seguía allí. Nadie había vuelto por ella.",
+      "id": "backpack_first"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Todavía llevaba sus cosas dentro.",
+      "id": "backpack_second"
+    },
+    {
+      "voice": "Microsoft Laura",
+      "text": "Profesor, necesito ayuda. Tengo miedo de volver al aula.",
+      "id": "victim_help"
+    },
+    {
+      "voice": "Microsoft Pablo",
+      "text": "Ahora no tengo tiempo. Vuelve a clase.",
+      "id": "teacher_reply"
+    }
+  ],
+  "sampleRate": 48000,
+  "origin": "Original review script. Local Windows synthetic voices. Pending team approval."
+}
