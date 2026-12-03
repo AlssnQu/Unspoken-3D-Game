@@ -1,0 +1,22 @@
+[
+  {
+    "clippedSamples": 0,
+    "peak": 0.165771484375,
+    "seconds": 0.3,
+    "sampleRate": 48000,
+    "channels": 1,
+    "rms": 0.038733428852821244,
+    "file": "text_heading_soft.wav",
+    "sha256": "D9CADAF8731DE76DD7204A7581709F51FB62514FC170C0A39573C784DEB489D2"
+  },
+  {
+    "clippedSamples": 0,
+    "peak": 0.17254638671875,
+    "seconds": 0.20997916666666666,
+    "sampleRate": 48000,
+    "channels": 1,
+    "rms": 0.03901018359693669,
+    "file": "text_phrase_soft.wav",
+    "sha256": "C7305EB3658E1DA7A15D5F60C6105D31B643E183A600C0E71B4A281236AEF971"
+  }
+]

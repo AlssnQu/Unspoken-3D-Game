@@ -1,0 +1,9 @@
+FPS Arms, rigged only
+Author: para
+Source: https://opengameart.org/content/fps-arms-rigged-only
+License declared by the author: CC0 1.0
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded 2026-12-03.
+Archive SHA256: 31F6C7BD5CAEA8856C4AAFCA8461F38A3C8BFDD3D8F05C898E403B9475E54562
+Included files: FPS ARMS RIG 1.fbx, new_diff.png.
+Local adaptation: separate hand meshes, URP skin material, sleeves and procedural grips.
