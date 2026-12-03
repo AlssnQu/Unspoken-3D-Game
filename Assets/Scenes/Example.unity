@@ -6767,7 +6767,7 @@ GameObject:
   - component: {fileID: 447692008}
   m_Layer: 0
   m_Name: Jugador
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -15583,6 +15583,30 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8446613053970107746, guid: a26733a1af46b024c8a091fd543bde8c, type: 3}
   m_PrefabInstance: {fileID: 898075523}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &899811068 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7362587736864825478, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+  m_PrefabInstance: {fileID: 1575816431}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &899811069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 899811068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60d42eb02d032c64eb3a0c115dcb6997, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlashbackTelefono
+  directorRecuerdo: {fileID: 899811072}
+  telefono: {fileID: 2029325652}
+--- !u!320 &899811072 stripped
+PlayableDirector:
+  m_CorrespondingSourceObject: {fileID: 7579908332041499940, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+  m_PrefabInstance: {fileID: 1575816431}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &906869327
 GameObject:
   m_ObjectHideFlags: 0
@@ -16811,6 +16835,7 @@ GameObject:
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
   - component: {fileID: 963194229}
+  - component: {fileID: 963194230}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -16937,6 +16962,19 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &963194230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1f7ca491d2b4c4993815abb9d363b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interaccion
+  distancia: 2.5
 --- !u!1 &964003707
 GameObject:
   m_ObjectHideFlags: 0
@@ -27326,9 +27364,9 @@ Light:
   serializedVersion: 12
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 3
-  m_Range: 40
-  m_SpotAngle: 40
+  m_Intensity: 20
+  m_Range: 25
+  m_SpotAngle: 65
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
@@ -29324,6 +29362,70 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7332389430418986827, guid: d2f63ac569a0df24892da79ad4aa7864, type: 3}
   m_PrefabInstance: {fileID: 1567301794}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1575816431
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.79575
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 6.13675
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3141886084827927657, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6218872310602180906, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: enablePreviewKey
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7362587736864825478, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      propertyPath: m_Name
+      value: "Audio y recuerdos \xB7 Marco"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7362587736864825478, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 899811069}
+  m_SourcePrefab: {fileID: 100100000, guid: 5ad4f29dcc4906c4d8fd01bc83d97210, type: 3}
 --- !u!1001 &1576939935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38566,6 +38668,146 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7934077542098241040, guid: d15a3aa667f178c4ab6688582d61ca3f, type: 3}
   m_PrefabInstance: {fileID: 2028443701}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2029325651
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2029325656}
+  - component: {fileID: 2029325655}
+  - component: {fileID: 2029325654}
+  - component: {fileID: 2029325653}
+  - component: {fileID: 2029325652}
+  m_Layer: 0
+  m_Name: Telefono
+  m_TagString: Interactable
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2029325652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029325651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93661c342a724db429fdfc5e444f2036, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TelefonoTrigger
+  alMarcar:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 899811069}
+        m_TargetAssemblyTypeName: FlashbackTelefono, Assembly-CSharp
+        m_MethodName: IniciarFlashback
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!65 &2029325653
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029325651}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &2029325654
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029325651}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2029325655
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029325651}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &2029325656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029325651}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.6, y: 1.2, z: -7.03}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2034147349
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -41844,3 +42086,5 @@ SceneRoots:
   - {fileID: 763231684}
   - {fileID: 447692010}
   - {fileID: 754106338}
+  - {fileID: 2029325656}
+  - {fileID: 1575816431}
