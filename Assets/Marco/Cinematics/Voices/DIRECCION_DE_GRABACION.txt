@@ -1,0 +1,13 @@
+UNSPOKEN — VOCES PARA SUSTITUIR LA REFERENCIA SINTÉTICA
+Guion provisional: revisar con el equipo antes de grabar.
+Las frases y los nombres de archivo exactos están en SCRIPT.json.
+
+Narración: voz íntima, a volumen conversacional bajo. Culpa contenida, sin tono de tráiler y sin susurrar artificialmente cada palabra. Pensar la frase antes de decirla. Grabar tres tomas con pausas distintas.
+Estudiante: petición de ayuda clara y contenida; evitar gritos y caricaturas.
+Profesor: respuesta cotidiana y distraída; evitar una voz de villano.
+
+Grabar cada frase por separado en un lugar silencioso. Mantener la misma distancia al micrófono, evitar golpes y saturación, conservar una breve entrada y salida de silencio. Entregar WAV mono a 48 kHz. Guardar las tomas originales sin filtros; el filtro de teléfono se aplica en la escena.
+
+Para integrar: sustituir el WAV correspondiente conservando su archivo .meta. Ejecutar Marco > Cinemáticas > Preparar cuatro recuerdos y regenerar la revisión telefónica con ObjectCinematicsSetup.BuildPhoneReview. El generador recalcula los tiempos de las frases y del Timeline a partir de la duración real de los clips. Probar la salida natural, omisión y devolución del control. Activar el modo de voz solo después de aprobar las grabaciones.
+
+La revisión actual usa efectos y subtítulos; V activa las voces antiguas únicamente como referencia de guion. Las voces de Windows no representan el acabado vocal final.
