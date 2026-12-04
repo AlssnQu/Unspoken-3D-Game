@@ -1,5 +1,7 @@
 # Ejecutar audio y cinemáticas en el equipo
 
+La entrega de criatura añade una efigie de piedra animada en `Example`, vinculada a la IA y culpa existentes. Incluye FBX y mapas horneados; los compañeros no necesitan Blender para usarla. Ver detalles en [Criatura de piedra](Creature/README.md).
+
 Usar Unity **6000.3.23f1**. Abrir la carpeta del repositorio que contiene `Assets`, `Packages` y `ProjectSettings`. Unity instalará las dependencias declaradas por el equipo. Los modelos, texturas, WAV y archivos `.meta` de esta entrega están incluidos: no es necesario ejecutar el generador de voces ni instalar complementos de audio para probarla.
 
 ## Mientras el PR está en revisión

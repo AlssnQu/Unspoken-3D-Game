@@ -1,5 +1,16 @@
 ENTREGA DE AUDIO Y CINEMÁTICAS — 3 DE DICIEMBRE DE 2026
 
+CRIATURA DE PIEDRA — BASE MAIN c0edb40
+- Modelo original sin rostro ni brazos inspirado en la referencia de Marco. 25 150 triángulos, 16 400 vértices importados (incluyen divisiones de UV/normales), rig genérico de 10 huesos y texturas de 2048 px. Fuente Blender y generador incluidos fuera de Assets; no se necesita Blender para ejecutar la criatura.
+- CreatureDelivery.IntegrateAndReview: importación, avatar, materiales URP, UV, colisión, dos puntos originales y enlace con NivelCulpa verificados. Se sustituye únicamente la apariencia de la cápsula.
+- CreaturePlayReview: 12 comprobaciones aprobadas en Play: jugador real, avatar, patrulla, animación, audio vinculado, culpa, velocidad, teletransporte y pausa. Captura real en Tools/Creature/Preview-Unity.png.
+- validate_source.py: mapas empaquetados, acciones retenidas tras guardar/abrir, cierre de bucles y apoyo plano de los pies aprobados en Blender 4.5 LTS.
+- MainScenePreservationReview.RunTeamContent: 610 objetos originales del equipo conservados frente a origin/main.
+- PhoneIntegrationReview.RunIntegrated: 27 comprobaciones aprobadas del teléfono y culpa.
+- MainGameplayCinematicsReview.Run: 8 comprobaciones aprobadas y 302 dependencias con metadatos/GUID válidos.
+- MainCinematicsDelivery.BuildGame: juego Windows compilado, salida 0, con las escenas habilitadas del equipo.
+- Avisos previos del entorno: UnityEditor.Search.SearchDatabase produce ArgumentOutOfRangeException al entrar en Play; las pruebas terminan con salida 0. Persisten avisos del colegio sobre colliders con escala negativa y materiales/fuentes del proyecto. No se modifican esos recursos en esta entrega.
+
 SINCRONIZACIÓN DEL PR 48 CON MAIN fc3f314
 - Resuelta Example conservando los 2806 documentos YAML de la rama de cinemáticas, los 16 documentos nuevos de main y las raíces nuevas del nivel. No se reconstruye la jerarquía de las cinemáticas para resolver la fusión.
 - Se mantienen íntegros los cambios del PR 47: NivelCulpa, ControladorCulpa, criatura, puntos de recorrido, sonido de tormento y llamada desde FlashbackTelefono.
