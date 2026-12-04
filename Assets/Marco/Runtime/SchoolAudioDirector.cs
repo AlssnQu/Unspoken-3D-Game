@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LoQueCallaste
@@ -27,6 +28,8 @@ namespace LoQueCallaste
         private float focus;
         private bool cinematic;
         private bool[] previousSuppression;
+        private readonly Dictionary<AudioSource,float> envelopes = new Dictionary<AudioSource,float>();
+        private bool transitionPaused;
         public float Master => master;
         public float Ambience => ambience;
         public float Effects => effects;
@@ -39,7 +42,12 @@ namespace LoQueCallaste
         private void OnEnable() { Apply(); }
         private void Update()
         {
-            focus = Mathf.MoveTowards(focus, cinematic ? 1 : 0, Time.unscaledDeltaTime / Mathf.Max(.05f, transitionSeconds));
+            if(Time.timeScale>0)
+                focus = Mathf.MoveTowards(focus, cinematic ? 1 : 0, Time.deltaTime / Mathf.Max(.05f, transitionSeconds));
+            if(Time.timeScale<=0 && !transitionPaused && transitionSource && transitionSource.isPlaying)
+            {transitionSource.Pause();transitionPaused=true;}
+            else if(Time.timeScale>0 && transitionPaused)
+            {if(transitionSource)transitionSource.UnPause();transitionPaused=false;}
             Apply();
         }
         public void SetMaster(float value) { master=Gain(value);Apply(); }
@@ -49,12 +57,20 @@ namespace LoQueCallaste
         public void SetReducedImpact(bool value) { reducedImpact=value;Apply(); }
         public void BeginCinematic() { SetCinematicFocus(true); }
         public void EndCinematic() { SetCinematicFocus(false); }
+        public float GetSourceEnvelope(AudioSource source) => source && envelopes.TryGetValue(source,out var value)?value:1;
+        public void SetSourceEnvelope(AudioSource source,float value)
+        {
+            if(!source)return;
+            float gain=Gain(value);
+            if(gain>=.99999f)envelopes.Remove(source);else envelopes[source]=gain;
+            Apply();
+        }
         public void SetCinematicFocus(bool value)
         {
             if(value==cinematic)return;
             cinematic=value;
             if(transitionSource && (value?memoryIn:memoryOut))
-            { transitionSource.clip=value?memoryIn:memoryOut;transitionSource.loop=false;transitionSource.Play(); }
+            { transitionSource.clip=value?memoryIn:memoryOut;transitionSource.loop=false;transitionSource.Play();transitionPaused=false; }
             if(value)
             {
                 previousSuppression=new bool[textures.Length];
@@ -79,12 +95,13 @@ namespace LoQueCallaste
                 float duck=channel.bus==Bus.Ambience?Mathf.Lerp(1,.18f,focus)
                     :channel.bus==Bus.Effects && !channel.foregroundInCinematics?Mathf.Lerp(1,.45f,focus):1;
                 float comfort=reducedImpact && channel.bus==Bus.Effects?.6f:1;
-                channel.source.volume=Gain(channel.authoredVolume)*master*bus*duck*comfort;
+                channel.source.volume=Gain(channel.authoredVolume)*master*bus*duck*comfort*GetSourceEnvelope(channel.source);
             }
         }
         private void OnDisable()
         {
             RestoreTextures();cinematic=false;focus=0;
+            envelopes.Clear();transitionPaused=false;
             if(transitionSource)transitionSource.Stop();
             foreach(var channel in channels)if(channel!=null && channel.source)channel.source.volume=Gain(channel.authoredVolume);
         }

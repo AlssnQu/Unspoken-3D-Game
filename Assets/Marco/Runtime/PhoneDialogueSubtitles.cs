@@ -4,16 +4,19 @@ using UnityEngine.UI;
 
 namespace LoQueCallaste
 {
+    [DefaultExecutionOrder(100)]
     public sealed class PhoneDialogueSubtitles : MonoBehaviour
     {
         public PlayableDirector director;
         public Text subtitle;
         public CanvasGroup group;
         public float victimAt, victimUntil, teacherAt, teacherUntil;
+        private MemoryAudioLink memory;
         private void Update()
         {
             double time = director ? director.time : -1;
-            bool playing = director && director.state == PlayState.Playing;
+            if(!memory && director)memory=director.GetComponent<MemoryAudioLink>();
+            bool playing = director && (director.state == PlayState.Playing || (memory && memory.IsPausedByGame));
             string line = "";
             if (playing && time >= victimAt && time < victimUntil)
                 line = "ESTUDIANTE\nProfesor, necesito ayuda. Tengo miedo de volver al aula.";

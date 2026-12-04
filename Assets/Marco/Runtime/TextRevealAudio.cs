@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace LoQueCallaste
 {
+    [DefaultExecutionOrder(200)]
     public sealed class TextRevealAudio : MonoBehaviour
     {
         public Text label;

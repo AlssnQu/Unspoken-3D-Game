@@ -35,6 +35,11 @@ namespace LoQueCallaste.Editor
             SessionState.SetBool(Pending, true);
             EditorApplication.EnterPlaymode();
         }
+        public static void RunExistingIntegrated()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
+            SessionState.SetBool(Pending,true);EditorApplication.EnterPlaymode();
+        }
 
         private static void Check(bool condition, string message)
         {

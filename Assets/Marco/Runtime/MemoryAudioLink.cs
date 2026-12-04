@@ -6,6 +6,7 @@ using LoQueCallaste.Hud;
 namespace LoQueCallaste
 {
     [RequireComponent(typeof(PlayableDirector))]
+    [DefaultExecutionOrder(-200)]
     public sealed class MemoryAudioLink : MonoBehaviour
     {
         public SchoolAudioDirector mix;
@@ -19,11 +20,15 @@ namespace LoQueCallaste
         private bool[] previousControls;
         private bool previousHudVisibility;
         private bool previousFocus;
+        private bool pausedByGame;
+        private float fadeProgress;
         public bool IsPresenting => active || previousControls != null;
+        public bool IsPausedByGame => pausedByGame;
 
         private void OnEnable()
         {
             sequence = GetComponent<PlayableDirector>();
+            fadeProgress=fade?fade.alpha:0;
             sequence.played += Begin;
             sequence.stopped += End;
             if (sequence.state == PlayState.Playing) Begin(sequence);
@@ -36,14 +41,27 @@ namespace LoQueCallaste
             if (active) sequence.Stop();
             End(sequence);
             if (fade) fade.alpha = 0;
+            pausedByGame=false;
             RestoreControls();
         }
 
         private void Update()
         {
+            if(Time.timeScale<=0)
+            {
+                if(active && sequence.state==PlayState.Playing){sequence.Pause();pausedByGame=true;}
+                return;
+            }
+            if(pausedByGame)
+            {
+                pausedByGame=false;
+                if(active && sequence.state==PlayState.Paused)sequence.Resume();
+            }
             if (fade)
-                fade.alpha = Mathf.MoveTowards(fade.alpha, active ? 1 : 0,
-                    Time.unscaledDeltaTime / Mathf.Max(.05f, fadeSeconds));
+            {
+                fadeProgress=Mathf.MoveTowards(fadeProgress,active?1:0,Time.deltaTime/Mathf.Max(.05f,fadeSeconds));
+                fade.alpha=fadeProgress*fadeProgress*fadeProgress*(fadeProgress*(fadeProgress*6-15)+10);
+            }
             if (!active && (!fade || fade.alpha <= 0)) RestoreControls();
 
             if (!enablePreviewKey || Keyboard.current == null || !Keyboard.current.rKey.wasPressedThisFrame)
