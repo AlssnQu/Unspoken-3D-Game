@@ -13,7 +13,7 @@ namespace LoQueCallaste.Editor
         private sealed class Snapshot
         {
             public string name;
-            public bool active, isUi;
+            public bool active, isUi, creature;
             public Vector3 position, scale;
             public Quaternion rotation;
             public Mesh mesh;
@@ -36,7 +36,8 @@ namespace LoQueCallaste.Editor
         {
             Compare(true);
         }
-        private static void Compare(bool excludePresentation)
+        public static void RunEncounterContent(){Compare(true,true);}
+        private static void Compare(bool excludePresentation,bool allowCreaturePlacement=false)
         {
             const string baseline = "Assets/Marco/Scenes/TeamBaselineValidation.unity";
             AssetDatabase.ImportAsset(baseline, ImportAssetOptions.ForceSynchronousImport);
@@ -46,7 +47,7 @@ namespace LoQueCallaste.Editor
             {
                 if (excludePresentation && item.GetComponentInParent<ObjectMemoryPresentation>()) continue;
                 snapshots.Add(Key(item.gameObject), new Snapshot { name = item.name, active = item.gameObject.activeSelf,
-                    isUi = item is RectTransform, position = item.position, scale = item.lossyScale, rotation = item.rotation,
+                    isUi = item is RectTransform, creature=item.GetComponentInParent<CriaturaIA>(), position = item.position, scale = item.lossyScale, rotation = item.rotation,
                     mesh = item.GetComponent<MeshFilter>() ? item.GetComponent<MeshFilter>().sharedMesh : null });
             }
             EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
@@ -57,7 +58,7 @@ namespace LoQueCallaste.Editor
                 if (!current.TryGetValue(pair.Key, out var item)) { errors.Add("Falta " + pair.Value.name); continue; }
                 var old = pair.Value;
                 if (item.name != old.name || item.gameObject.activeSelf != old.active) errors.Add("Nombre/estado " + old.name);
-                if (!old.isUi && ((item.position - old.position).sqrMagnitude > .00001f
+                if (!old.isUi && !(allowCreaturePlacement && old.creature) && ((item.position - old.position).sqrMagnitude > .00001f
                     || (item.lossyScale - old.scale).sqrMagnitude > .00001f || Quaternion.Angle(item.rotation,old.rotation) > .02f))
                     errors.Add("Transformación " + old.name);
                 if (old.mesh && (!item.GetComponent<MeshFilter>() || item.GetComponent<MeshFilter>().sharedMesh != old.mesh))

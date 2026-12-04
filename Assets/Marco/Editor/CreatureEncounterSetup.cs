@@ -32,6 +32,7 @@ namespace LoQueCallaste.Editor
             player.flashlightLight=player.flashlight.GetComponent<Light>();player.creature=ai;
             player.presentation=presentation;player.memory=memory;
             ai.playerState=player;ai.jugador=movement.transform;ai.playerView=movement.GetComponentInChildren<Camera>();
+            var oldRoute=GameObject.Find("Criatura · ruta y escondites");if(oldRoute)Object.DestroyImmediate(oldRoute);
 
             var nav=Object.FindFirstObjectByType<CreatureNavigation>();
             if(!nav)nav=new GameObject("Criatura · navegación del colegio").AddComponent<CreatureNavigation>();
@@ -54,7 +55,6 @@ namespace LoQueCallaste.Editor
             else{data=baked;AssetDatabase.CreateAsset(data,dataPath);}
             nav.data=data;nav.enabled=true;nav.Reload();
             if(NavMesh.CalculateTriangulation().vertices.Length<30)throw new InvalidOperationException("La navegación del colegio quedó vacía");
-            var oldRoute=GameObject.Find("Criatura · ruta y escondites");if(oldRoute)Object.DestroyImmediate(oldRoute);
             var route=new GameObject("Criatura · ruta y escondites").transform;
             Transform Point(string name,Vector3 wanted)
             {
@@ -81,6 +81,7 @@ namespace LoQueCallaste.Editor
             var finalGate=new GameObject("Persecución final · conectar ruta de azotea #38").AddComponent<CreatureFinalChaseGate>();
             finalGate.transform.SetParent(route);finalGate.creature=ai;finalGate.requiredGuilt=3;
             finalGate.requireTrigger=true; // No fake rooftop or unwinnable final chase before #38 exists.
+            finalGate.GetComponent<BoxCollider>().isTrigger=true;finalGate.GetComponent<BoxCollider>().enabled=false;
             EditorUtility.SetDirty(ai);EditorUtility.SetDirty(player);EditorUtility.SetDirty(nav);
             EditorSceneManager.MarkSceneDirty(ai.gameObject.scene);EditorSceneManager.SaveOpenScenes();AssetDatabase.SaveAssets();
             Directory.CreateDirectory("../output/Creature-AI");
@@ -94,17 +95,19 @@ namespace LoQueCallaste.Editor
                 .Where(c=>!c.isTrigger && c.name.ToLowerInvariant().Contains("locker")).ToArray();
             Directory.CreateDirectory("../output/Creature-AI");
             File.WriteAllLines("../output/Creature-AI/locker-colliders.txt",allLockers.Select(c=>c.name+" pos="+c.transform.position+" bounds="+c.bounds+" type="+c.GetType().Name));
-            var lockers=allLockers.Where(c=>c.bounds.size.y>.7f && c.bounds.center.x>2 && c.bounds.center.z<1.5f).OrderBy(c=>c.transform.position.z).ToArray();
+            var lockers=allLockers.Where(c=>c.bounds.size.y>.7f && c.bounds.center.x>2 && c.bounds.center.z<1.5f)
+                .GroupBy(c=>Mathf.RoundToInt((c.bounds.center.z+9.97f)/3.75f))
+                .Select(row=>row.OrderBy(c=>c.bounds.center.z).First()).OrderBy(c=>c.bounds.center.z).ToArray();
             int count=0;
             foreach(var locker in lockers)
             {
                 var b=locker.bounds;
                 Vector3 center=b.center;
                 // Hall-side interaction surface: choose the side nearest the adjacent corridor.
-                Vector3 position=new Vector3(center.x,.5f,center.z-b.extents.z-.16f);
+                Vector3 position=new Vector3(center.x,1,center.z-b.extents.z-.16f);
                 var spot=new GameObject("Casilleros · ocultarse "+(++count));spot.transform.SetParent(parent);spot.transform.position=position;
                 spot.tag="Interactable";
-                var box=spot.AddComponent<BoxCollider>();box.isTrigger=true;box.size=new Vector3(1.5f,1.6f,.18f);
+                var box=spot.AddComponent<BoxCollider>();box.isTrigger=true;box.size=new Vector3(1.5f,2.4f,.18f);
                 spot.AddComponent<CreatureHidingSpot>();
                 if(count>=4)break;
             }

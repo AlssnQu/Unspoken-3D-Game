@@ -60,6 +60,12 @@ Con el editor cerrado, se pueden ejecutar por línea de comandos:
 
 Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
 
-La integración utiliza una copia del Timeline del equipo, conservando sus pistas y enlaces, para añadir el diálogo opcional. El Timeline original y los scripts `TelefonoTrigger`, `FlashbackTelefono`, `Linterna` y `JugadorMovimiento` permanecen sin modificar. No se cambian el mapa, el punto de inicio, la escala ni el FOV de su jugador.
+La integración utiliza una copia del Timeline del equipo, conservando sus pistas y enlaces, para añadir el diálogo opcional. El Timeline original y los scripts `TelefonoTrigger`, `FlashbackTelefono` y `Linterna` permanecen sin modificar. La entrega de comportamiento de criatura amplía `JugadorMovimiento` con Shift limitado y agachado con pies fijos y comprobación de techo. No cambia el punto inicial, escala ni FOV del jugador. La criatura se sitúa ahora sobre el corredor navegable; sus antiguos puntos de patrulla se conservan, con nuevas anclas vinculadas dentro del colegio.
+
+## Encuentro con la criatura
+
+Ver `Creature/README.md` para reglas y enlace pendiente de azotea #38. Abrir Example: con culpa cero hay acecho; terminar el teléfono de Daya incrementa culpa una sola vez y permite persecución. Romper visión, apagar la linterna y usar E junto a los casilleros ayuda a ocultarse. Shift consume resistencia y Ctrl alterna postura. Un escondite observado no evita la detección.
+
+Los sonidos de pasos y aviso de ataque utilizan los recursos acreditados ya incluidos y las categorías de volumen existentes. La navegación está guardada en `Creature/Navigation/SchoolCreatureNav.asset`; no hace falta instalar complementos para ejecutarla. Tras cambios del colegio debe volver a hornearse con sus colliders definitivos. En este equipo hay modelos `.blend` del colegio sin malla importada; es una limitación previa del mapa, independiente del FBX de la criatura.
 
 La comparación histórica del mapa utiliza una escena temporal obtenida con `git show 44c5de9:Assets/Scenes/Example.unity > Assets/Marco/Scenes/TeamBaselineValidation.unity` en Git Bash. Después se ejecuta `MainScenePreservationReview.Run` en modo batch y se retiran esa escena temporal y su `.meta`; no forman parte del juego ni de la entrega.

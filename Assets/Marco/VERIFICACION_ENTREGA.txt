@@ -41,6 +41,28 @@ Revalidación del agarre final, con salida 0: ObjectCinematicsReview.RunPhone (3
 Compilación final del juego del equipo y de la demo de cinemáticas aprobadas después de corregir el agarre, con salida 0. Salidas: Builds/Unspoken-Windows/Unspoken.exe y Builds/RevisionCinematicas/Unspoken-Cinematicas.exe. Los ejecutables no se versionan.
 Las voces sintéticas siguen siendo referencias silenciadas por defecto; esta revisión no las sustituye por actuación humana. Notas y mochila siguen pendientes de ubicación narrativa definitiva por el equipo.
 
+ENTREGA DE COMPORTAMIENTO DE CRIATURA · 04/12/2026
+
+Unity 6000.3.23f1. Base origin/main c7cf3cb, con PR 49 de Daya y PR 50 del modelo de piedra.
+Rama: feat-configurar-el-sistema-de-audio-espacial-3d-y-reverb-en-zonas.
+
+Comprobaciones aprobadas en Play:
+- 51 de comportamiento: navegación en Example y ruta hasta el jugador, percepción con paredes, persecución rodeando obstáculos, aviso e impacto de ataque, inmunidad, ocultación observada/no observada, pausa, vulnerabilidad de inspecciones, derrota, salida y reinicios.
+- 18 de controles y contratos: Shift mediante teclado simulado, agotamiento/recuperación, postura y techo, aparición segura fuera de vista, raycast al frente de cada uno de los cuatro escondites e Interactuar/devolución de controles. Ctrl/E como eventos físicos deben revisarse además en la partida interactiva; sus contratos se verifican por componente.
+- 27 del teléfono original de Daya: inspección, Timeline/fundido, subtítulos, retirada del teléfono, devolución de movimiento y culpa una sola vez.
+- 8 de gameplay y 92 de las cuatro presentaciones existentes.
+- Comparación de 624 objetos originales con origin/main: nombres, estados, mallas y transformaciones conservados fuera de la presentación; se permite expresamente la recolocación del actor y sus hijos sobre el corredor navegable.
+
+Compilación Windows con las escenas habilitadas del equipo aprobada. No se versionan Library, ejecutables ni logs. Métodos reproducibles en EJECUTAR_EN_EQUIPO.md y Creature/README.md.
+
+Alcance y límites:
+- Se modifican CriaturaIA, JugadorMovimiento y limpieza del singleton de NivelCulpa. Se conservan los scripts del teléfono, flashback y los murmullos de Daya.
+- La azotea y el camino final siguen pendientes en #38. El gate final exige salida con trigger, progreso y ruta completa. No queda activado en Example sin dicha ruta; las pruebas de salida se realizan en un recinto temporal de Play, que no se guarda.
+- Los escondites son puntos junto a casilleros, sin animación de abrir puertas ni entrar físicamente en su interior.
+- La navegación se hornea con 447 fuentes de collider disponibles. Hay mallas .blend del colegio que no se importan en esta máquina sin configurar Blender; los colliders primitivos permiten las pruebas, pero el mapa debe rehornearse y revisarse al completar/importar su geometría definitiva.
+- No se implementan aquí los dos finales narrativos del GDD ni se colocan nuevos recuerdos de notas/mochila.
+- Persisten avisos previos del mapa por colliders con escala negativa y una excepción interna de UnityEditor.Search.SearchDatabase durante algunos arranques. Las comprobaciones y builds citados terminan con salida 0; esos avisos se distinguen de los fallos del código de juego.
+
 HISTORIAL DE LA ENTREGA ANTERIOR
 
 Unity: 6000.3.23f1.
