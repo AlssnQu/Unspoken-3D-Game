@@ -103,6 +103,9 @@ namespace LoQueCallaste.Editor
             fill.enabled = false;
             presentation.hud = Object.FindFirstObjectByType<LoQueCallaste.Hud.FlashlightHud>();
             presentation.mix = Object.FindFirstObjectByType<SchoolAudioDirector>();
+            if (presentation.mix)
+                presentation.mix.channels = presentation.mix.channels
+                    .Where(channel => channel != null && channel.source).ToArray();
             presentation.controls = new Behaviour[] { player, view.GetComponent<Interaccion>(),
                 player.GetComponentInChildren<Linterna>(), player.GetComponent<PlayerAudioLink>() };
             if (!review)
@@ -137,7 +140,7 @@ namespace LoQueCallaste.Editor
             presentation.voice = voice;
             if (presentation.mix)
                 presentation.mix.channels = presentation.mix.channels.Append(new SchoolAudioDirector.Channel
-                { source = audio, bus = SchoolAudioDirector.Bus.Effects, authoredVolume = .22f })
+                { source = audio, bus = SchoolAudioDirector.Bus.Effects, authoredVolume = .22f, foregroundInCinematics = true })
                     .Append(new SchoolAudioDirector.Channel { source = voice, bus = SchoolAudioDirector.Bus.Dialogue, authoredVolume = .48f }).ToArray();
             CreateFoley("paper_unfold_soft", false);
             CreateFoley("bag_zipper_soft", true);
@@ -151,6 +154,12 @@ namespace LoQueCallaste.Editor
             presentation.shots[3] = Backpack(rig.transform);
             presentation.shots[2].reveal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Marco/Cinematics/paper_unfold_soft.wav");
             presentation.shots[3].reveal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Marco/Cinematics/bag_zipper_soft.wav");
+            presentation.shots[2].release = presentation.shots[2].reveal;
+            presentation.shots[3].release = presentation.shots[3].reveal;
+            presentation.shots[0].motionWeight = .4f;
+            presentation.shots[1].motionWeight = .5f;
+            presentation.shots[2].motionWeight = .2f;
+            presentation.shots[3].motionWeight = 1;
             string[] voiceNames = { "flashlight", "phone", "notes", "backpack" };
             for (int i = 0; i < presentation.shots.Length; i++)
             {
@@ -171,12 +180,12 @@ namespace LoQueCallaste.Editor
                 new Vector3(-.008f, .013f, -.03f), new Vector3(-.006f, .012f, -.05f), new Vector3(.014f, .018f, .028f) });
             var phoneLeft = presentation.shots[1].hands[0];
             var phoneRight = presentation.shots[1].hands[1];
-            phoneLeft.transform.localPosition = new Vector3(-.060f, -.110f, .025f);
-            phoneLeft.transform.localRotation = Quaternion.Euler(0, 20, -10);
-            phoneRight.transform.localPosition = new Vector3(.063f, -.115f, .025f);
-            phoneRight.transform.localRotation = Quaternion.Euler(0, -20, 12);
-            ReferenceHandsBuilder.AuthorPhoneHold(phoneLeft, -1);
-            ReferenceHandsBuilder.AuthorPhoneHold(phoneRight, 1);
+            phoneLeft.transform.localPosition = new Vector3(-.050f, -.110f, .072f);
+            phoneLeft.transform.localRotation = Quaternion.Euler(0, 90, -15);
+            phoneRight.transform.localPosition = new Vector3(.050f, -.130f, .075f);
+            phoneRight.transform.localRotation = Quaternion.Euler(0, -85, 20);
+            ReferenceHandsBuilder.AuthorPhoneWrap(phoneLeft, -1);
+            ReferenceHandsBuilder.AuthorPhoneWrap(phoneRight, 1);
             phoneRight.gripDelay = .14f;
             var bagLeft = presentation.shots[3].hands[0];
             var bagRight = presentation.shots[3].hands[1];
@@ -222,6 +231,12 @@ namespace LoQueCallaste.Editor
                 foreach (var child in shot.model.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 31;
                 if (shot.practical) shot.practical.gameObject.layer = 0;
                 shot.model.gameObject.SetActive(false);
+            }
+            if (presentation.mix)
+            {
+                EditorUtility.SetDirty(presentation.mix);
+                if (PrefabUtility.IsPartOfPrefabInstance(presentation.mix))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(presentation.mix);
             }
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, destinationPath, review);
@@ -664,7 +679,7 @@ namespace LoQueCallaste.Editor
             source.transform.SetParent(parent, false); source.playOnAwake = false;
             source.spatialBlend = 0; source.volume = .35f;
             if (mix) mix.channels = mix.channels.Append(new SchoolAudioDirector.Channel
-                { source = source, bus = SchoolAudioDirector.Bus.Effects, authoredVolume = .35f }).ToArray();
+                { source = source, bus = SchoolAudioDirector.Bus.Effects, authoredVolume = .35f, foregroundInCinematics = true }).ToArray();
             return source;
         }
 
