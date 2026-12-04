@@ -31,6 +31,10 @@ El pulido de continuidad añade movimiento respiratorio suave con dos ritmos, co
 
 Integrado con el colegio de `main fc936a9`: se conservan las correcciones de paredes/puerta, la nueva altura del jugador, salida y fluorescente. Su sonido utiliza la categoría Ambiente, alcance 3D de 12 m y filtrado por paredes; cede volumen durante las inspecciones. La navegación se ha vuelto a hornear con los colliders actuales. `CinematicSchoolAudioSetup.RebaseSchool` permite repetir esta adaptación, con las mismas precauciones sobre rutas propias indicadas en `Creature/README.md`.
 
+Los pasos y clics de linterna están conectados al jugador de Example mediante `PlayerAudioLink`. Caminar, agacharse y esprintar tienen distinta intensidad y cadencia; el límite temporal evita ráfagas y los clips conservan sus colas. Cuatro superficies del colegio tienen marcadores identificados por material; donde no hay marcador se usa baldosa. Los dos canales respetan Efectos, volumen general e impactos suaves, y el enlace se suspende durante inspecciones y recuerdos. `PlayerFoleySetup.Integrate` repite únicamente esta conexión, sin reconstruir cinemáticas o navegación.
+
+La oclusión usa tres trayectorias cercanas y una transición perceptual suave: un borde de puerta puede amortiguar parcialmente el sonido. Ignora triggers y la parte cercana de la luminaria que contiene el emisor; no simula propagación acústica completa. Entre frases de inspección hay un breve desvanecimiento de subtítulo, manteniendo sus tiempos y señales de texto.
+
 ## Notas y mochila
 
 Las presentaciones están listas y se pueden ejecutar desde el menú anterior o las escenas de revisión. Su colocación narrativa definitiva en el colegio corresponde a los objetos que prepare el equipo; esta entrega no inventa ubicaciones nuevas en el mapa.
@@ -63,6 +67,7 @@ Con el editor cerrado, se pueden ejecutar por línea de comandos:
 - `LoQueCallaste.Editor.CinematicPolishReview.Run`: pausa/reanudación del audio, cancelación y niveles de efectos cercanos en Example.
 - `LoQueCallaste.Editor.CinematicPolishReview.RunExistingIntegrated`: comprueba el pulido sobre la escena existente sin reconstruirla; usar para la entrega compartida.
 - `LoQueCallaste.Editor.CinematicContinuityReview.Run`: envolventes de audio, pausa del Timeline/fundido/subtítulos, señal de texto única y conservación de culpa al reanudar. No guarda cambios de escena.
+- `LoQueCallaste.Editor.SpatialPresentationPolishReview.Run`: perfiles de pasos, límite de cadencia, oclusión completa/parcial, restauración de filtro y transición de subtítulos, usando objetos temporales en Play.
 
 Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
 
