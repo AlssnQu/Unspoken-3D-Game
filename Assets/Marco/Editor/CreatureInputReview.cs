@@ -66,6 +66,7 @@ namespace LoQueCallaste.Editor
                     case 1:
                         Debug.Log("INPUT_DIAGNOSTIC shift="+keyboard.leftShiftKey.isPressed+" w="+keyboard.wKey.isPressed+" current="+(Keyboard.current==keyboard)+" enabled="+player.movement.enabled+" stamina="+player.movement.Stamina01);
                         Check(player.movement.IsSprinting && player.movement.Stamina01<.95f,"Shift y W activan esprint y consumen resistencia");
+                        Check(Object.FindFirstObjectByType<PlayerAudioLink>().footsteps.CurrentGait==SurfaceFootsteps.Gait.Sprint,"Esprint real selecciona el perfil sonoro de carrera");
                         var delta=player.transform.position-initial;delta.y=0;
                         Check(delta.magnitude>player.movement.velocidad*.7f,"Esprint supera el desplazamiento caminando");
                         Wait(4.1f);break;
@@ -78,6 +79,7 @@ namespace LoQueCallaste.Editor
                         Check(player.movement.TrySetCrouched(true),"Controlador admite agacharse en suelo libre");Wait(.2f);break;
                     case 4:
                         Check(player.IsCrouched,"Postura agachada se mantiene durante el movimiento");Keys();
+                        Check(Object.FindFirstObjectByType<PlayerAudioLink>().footsteps.CurrentGait==SurfaceFootsteps.Gait.Crouch,"Postura real selecciona pasos de sigilo");
                         ceiling=GameObject.CreatePrimitive(PrimitiveType.Cube);ceiling.transform.position=new Vector3(300,2.15f,300);ceiling.transform.localScale=new Vector3(3,.4f,3);Physics.SyncTransforms();
                         Check(!player.movement.TrySetCrouched(false) && player.IsCrouched,"Techo bajo impide ponerse de pie");
                         ceiling.SetActive(false);Physics.SyncTransforms();Check(player.movement.TrySetCrouched(false),"Sin techo puede volver a levantarse");

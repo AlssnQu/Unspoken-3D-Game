@@ -57,6 +57,7 @@ namespace LoQueCallaste
         public Light playerFlashlight;
         public bool IsPlaying => current >= 0;
         public int CurrentShot => current;
+        public float ElapsedSeconds => elapsed;
         private int current = -1;
         private float elapsed, originalFov;
         private bool[] previousControls;
@@ -221,6 +222,8 @@ namespace LoQueCallaste
                 caption.text = elapsed < firstAt ? "" : second ? shot.secondCaption : shot.caption;
                 Color color = caption.color;
                 color.a = Mathf.SmoothStep(0, 1, (elapsed - (second ? secondAt : firstAt)) / .4f);
+                if(!second && !string.IsNullOrEmpty(shot.secondCaption))
+                    color.a*=Mathf.SmoothStep(0,1,(secondAt-elapsed)/.22f);
                 caption.color = color;
                 if (elapsed >= firstAt && !firstSpoken)
                 {
