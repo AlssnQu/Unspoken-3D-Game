@@ -5,16 +5,21 @@ public class TriggerMurmullos : MonoBehaviour
     public AudioSource emisorSonido;
     public AudioClip[] sonidosMurmullos;
 
-    public bool soloUnaVez = true;
+    public bool soloUnaVez = false;
+    public float tiempoEspera = 10.0f;
+
     private bool yaActivado = false;
+    private float tiempoSiguienteActivacion = 0f;
 
     void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
         if (soloUnaVez && yaActivado) return;
+        if (Time.time < tiempoSiguienteActivacion) return;
 
         ReproducirSonidoAleatorio();
         yaActivado = true;
+        tiempoSiguienteActivacion = Time.time + tiempoEspera;
     }
 
     void ReproducirSonidoAleatorio()
