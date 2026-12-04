@@ -64,6 +64,24 @@ namespace LoQueCallaste.Editor
             EditorApplication.EnterPlaymode();
         }
 
+        public static void RunPhoneIntegrated()
+        {
+            MainCinematicsDelivery.IntegrateAndVerify();
+            SessionState.SetBool(Pending, true);
+            SessionState.SetInt(Pending + ".start", 1);
+            SessionState.SetInt(Pending + ".end", 2);
+            EditorApplication.EnterPlaymode();
+        }
+
+        public static void RunExistingIntegrated()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
+            SessionState.SetBool(Pending, true);
+            SessionState.SetInt(Pending + ".start", 0);
+            SessionState.SetInt(Pending + ".end", 4);
+            EditorApplication.EnterPlaymode();
+        }
+
         private static void Check(bool ok, string name)
         {
             if (!ok) throw new InvalidOperationException(name);
@@ -136,6 +154,7 @@ namespace LoQueCallaste.Editor
                         "Proporciones independientes de la escala del jugador " + shot);
                     Check(presentation.titleCue.PlayCount + presentation.captionCue.PlayCount == textCountBefore + 2,
                         "Una señal de título y una de primera frase sin repetición " + shot);
+                    if (shot == 1) VerifyPhoneContact(item);
                     float lit = Capture(shot);
                     if (shot == 0 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ObjectCinematicsReview")
                     {
@@ -182,6 +201,34 @@ namespace LoQueCallaste.Editor
             {
                 Debug.LogException(error);
                 Finish(1);
+            }
+        }
+
+        private static void VerifyPhoneContact(ObjectMemoryPresentation.Shot item)
+        {
+            for (int side = 0; side < 2; side++)
+            {
+                string suffix = side == 0 ? ".L" : ".R";
+                var bones = item.hands[side].GetComponentsInChildren<Transform>(true);
+                var thumb = new[] { "thumb.01", "thumb.02", "thumb.03", "thumb.03" }
+                    .Select((name, i) => bones.Single(bone => bone.name == name + suffix + (i == 3 ? "_end" : ""))).ToArray();
+                Vector3 tip = item.model.InverseTransformPoint(thumb[3].position);
+                Debug.Log("PHONE_GRIP_PAD " + suffix + " " + tip.ToString("F4"));
+                Check(tip.z < -.006f && tip.z > -.04f && tip.x * (side == 0 ? -1 : 1) > .015f,
+                    "Pulgar apoyado en el borde frontal " + suffix);
+                bool intersects = false;
+                for (int segment = 0; segment < 3; segment++)
+                    for (int sample = 0; sample <= 12; sample++)
+                    {
+                        Vector3 point = item.model.InverseTransformPoint(Vector3.Lerp(thumb[segment].position,
+                            thumb[segment + 1].position, sample / 12f));
+                        intersects |= Mathf.Abs(point.x) < .039f && Mathf.Abs(point.y) < .079f
+                            && point.z > -.005f && point.z < .0045f;
+                    }
+                Check(!intersects, "Cadena del pulgar rodea la carcasa sin atravesarla " + suffix);
+                Check(new[] { "f_index", "f_middle", "f_ring", "f_pinky" }.All(name =>
+                    item.model.InverseTransformPoint(bones.Single(bone => bone.name == name + ".03" + suffix + "_end").position).z > .0045f),
+                    "Cuatro dedos recogidos detrás del teléfono " + suffix);
             }
         }
 

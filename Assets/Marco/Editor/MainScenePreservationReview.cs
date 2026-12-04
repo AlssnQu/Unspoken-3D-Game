@@ -30,14 +30,25 @@ namespace LoQueCallaste.Editor
         }
         public static void Run()
         {
+            Compare(false);
+        }
+        public static void RunTeamContent()
+        {
+            Compare(true);
+        }
+        private static void Compare(bool excludePresentation)
+        {
             const string baseline = "Assets/Marco/Scenes/TeamBaselineValidation.unity";
             AssetDatabase.ImportAsset(baseline, ImportAssetOptions.ForceSynchronousImport);
             EditorSceneManager.OpenScene(baseline);
             var snapshots = new Dictionary<string, Snapshot>();
             foreach (var item in Transforms())
+            {
+                if (excludePresentation && item.GetComponentInParent<ObjectMemoryPresentation>()) continue;
                 snapshots.Add(Key(item.gameObject), new Snapshot { name = item.name, active = item.gameObject.activeSelf,
                     isUi = item is RectTransform, position = item.position, scale = item.lossyScale, rotation = item.rotation,
                     mesh = item.GetComponent<MeshFilter>() ? item.GetComponent<MeshFilter>().sharedMesh : null });
+            }
             EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
             var current = Transforms().ToDictionary(item => Key(item.gameObject));
             var errors = new List<string>();

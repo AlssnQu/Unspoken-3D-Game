@@ -12,6 +12,7 @@ namespace LoQueCallaste
             public AudioSource source;
             public Bus bus;
             [Range(0,1)] public float authoredVolume = 1;
+            public bool foregroundInCinematics;
         }
         public Channel[] channels = Array.Empty<Channel>();
         public SpatialSoundEmitter[] textures = Array.Empty<SpatialSoundEmitter>();
@@ -75,7 +76,8 @@ namespace LoQueCallaste
             {
                 if(channel==null || !channel.source)continue;
                 float bus=channel.bus==Bus.Ambience?ambience:channel.bus==Bus.Dialogue?dialogue:effects;
-                float duck=channel.bus==Bus.Ambience?Mathf.Lerp(1,.18f,focus):channel.bus==Bus.Effects?Mathf.Lerp(1,.45f,focus):1;
+                float duck=channel.bus==Bus.Ambience?Mathf.Lerp(1,.18f,focus)
+                    :channel.bus==Bus.Effects && !channel.foregroundInCinematics?Mathf.Lerp(1,.45f,focus):1;
                 float comfort=reducedImpact && channel.bus==Bus.Effects?.6f:1;
                 channel.source.volume=Gain(channel.authoredVolume)*master*bus*duck*comfort;
             }

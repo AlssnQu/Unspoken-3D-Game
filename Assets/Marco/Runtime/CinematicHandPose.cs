@@ -12,10 +12,12 @@ namespace LoQueCallaste
         public Quaternion[] closedPose;
         private Quaternion[] openPose;
         [Min(0)] public float gripDelay;
+        [Range(0, 1)] public float minimumGrip;
         public float closedAngle = 48;
         public float openAngle = 8;
         public void SetGrip(float amount)
         {
+            amount = Mathf.Lerp(minimumGrip, 1, Mathf.Clamp01(amount));
             if (poseJoints != null && closedPose != null && poseJoints.Length > 0 && poseJoints.Length == closedPose.Length)
             {
                 if (openPose == null)

@@ -202,6 +202,40 @@ namespace LoQueCallaste.Editor
             }).ToArray();
         }
 
+        public static void AuthorPhoneWrap(CinematicHandPose pose, int side)
+        {
+            AuthorPhoneHold(pose, side);
+            var originals = pose.poseJoints.Select(joint => joint.localRotation).ToArray();
+            for (int i = 0; i < pose.poseJoints.Length; i++)
+            {
+                var joint = pose.poseJoints[i];
+                float angle = joint.name.StartsWith("thumb") ? 0
+                    : joint.name.Contains(".01.") ? 55 : joint.name.Contains(".02.") ? 65 : 20;
+                joint.localRotation = originals[i] * Quaternion.AngleAxis(angle, Vector3.right);
+            }
+            // Route the thumb around the outside edge before its pad crosses the front.
+            // Bone lengths and authored twist remain intact; no positional IK is used.
+            string suffix = side < 0 ? ".L" : ".R";
+            var bones = pose.GetComponentsInChildren<Transform>(true);
+            var thumb = new[] {
+                bones.Single(bone => bone.name == "thumb.01" + suffix),
+                bones.Single(bone => bone.name == "thumb.02" + suffix),
+                bones.Single(bone => bone.name == "thumb.03" + suffix),
+                bones.Single(bone => bone.name == "thumb.03" + suffix + "_end") };
+            float inward = -side;
+            var directions = new[] { new Vector3(0, .5f, -1),
+                new Vector3(.15f * inward, .5f, -1), new Vector3(.95f * inward, .3f, -.1f) };
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 from = thumb[i + 1].position - thumb[i].position;
+                Vector3 to = pose.transform.parent.TransformDirection(directions[i]);
+                thumb[i].rotation = Quaternion.FromToRotation(from, to) * thumb[i].rotation;
+            }
+            pose.closedPose = pose.poseJoints.Select(joint => joint.localRotation).ToArray();
+            for (int i = 0; i < originals.Length; i++) pose.poseJoints[i].localRotation = originals[i];
+            pose.minimumGrip = .96f;
+        }
+
         public static void AuthorSupportHold(CinematicHandPose pose, int side)
         {
             AuthorPhoneHold(pose, side);
