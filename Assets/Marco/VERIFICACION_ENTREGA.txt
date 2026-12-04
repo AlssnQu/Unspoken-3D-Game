@@ -12,6 +12,8 @@ Base inicial 365887d, sincronizada después con main 44daa8c (PR 54/56: MonsterP
 - La primera frase de inspección sale con un desvanecimiento de 220 ms; la segunda conserva su entrada y tiempo originales. No se cambian los agarres de manos ni los clips de voz.
 - Métodos de revisión: SpatialPresentationPolishReview.Run y CreatureInputReview.Run, además de las regresiones de cinemáticas, teléfono, mezcla y criatura descritas debajo.
 - 42 superficies identificadas por material o nombre del prefab; el material explícito de baldosa tiene prioridad sobre el nombre wood floor. Hay verificación de raycast sobre madera real del mapa.
+- Validación final sobre main 44daa8c: 23 comprobaciones de pasos/oclusión/frases, 56 de comportamiento y referencias de MonsterPSX, 20 de controles/perfiles reales, 21 de continuidad/fluorescente, 14 de mezcla/pausa, 8 de gameplay, 27 del teléfono y 92 de las cuatro cinemáticas. Total: 261 comprobaciones aprobadas en Play.
+- MainScenePreservationReview.RunEncounterContent: 710 objetos originales conservados, con la excepción explícita de posición/escala de la criatura y sus hijos para navegación y apoyo del nuevo modelo. Compilación Windows con MainMenu, Example y SampleScene aprobada; todos los procesos finales salen con código 0.
 
 HISTORIAL DEL PULIDO ANTERIOR
 
