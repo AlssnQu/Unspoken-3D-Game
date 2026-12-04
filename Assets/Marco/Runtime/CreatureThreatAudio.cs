@@ -59,6 +59,13 @@ namespace LoQueCallaste
             var clip=steps[Random.Range(0,steps.Length)];
             if(clip){footSource.pitch=Random.Range(.89f,.99f);footSource.PlayOneShot(clip,.75f);}
         }
+        private void LateUpdate()
+        {
+            // Follow the live AI root even when Unspoken_Effigy and its visual
+            // animation component are disabled in favour of MonsterPSX.
+            if(emitters==null)return;
+            foreach(var emitter in emitters)if(emitter)emitter.transform.position=transform.position+Vector3.up*.5f;
+        }
         private void OnDisable()
         {
             if(warningSource)warningSource.Stop();if(footSource)footSource.Stop();

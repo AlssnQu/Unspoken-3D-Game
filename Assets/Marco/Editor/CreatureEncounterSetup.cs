@@ -27,6 +27,15 @@ namespace LoQueCallaste.Editor
             var presentation=Object.FindFirstObjectByType<ObjectMemoryPresentation>();
             var memory=Object.FindFirstObjectByType<FlashbackTelefono>().directorRecuerdo.GetComponent<MemoryAudioLink>();
             var player=movement.GetComponent<CreaturePlayerState>();if(!player)player=movement.gameObject.AddComponent<CreaturePlayerState>();
+            // Keep the navigation root at unit scale, preserving every visual child's
+            // world size when the team scales an imported creature on that root.
+            Vector3 actorScale=ai.transform.localScale;
+            if((actorScale-Vector3.one).sqrMagnitude>.00001f)
+            {
+                foreach(Transform child in ai.transform)
+                {child.localPosition=Vector3.Scale(child.localPosition,actorScale);child.localScale=Vector3.Scale(child.localScale,actorScale);}
+                ai.transform.localScale=Vector3.one;
+            }
             player.movement=movement;player.interaction=movement.GetComponentInChildren<Interaccion>();
             player.flashlight=movement.GetComponentInChildren<Linterna>();
             player.flashlightLight=player.flashlight.GetComponent<Light>();player.creature=ai;
@@ -117,8 +126,13 @@ namespace LoQueCallaste.Editor
         {
             var threat=ai.GetComponent<CreatureThreatAudio>();if(!threat)threat=ai.gameObject.AddComponent<CreatureThreatAudio>();
             threat.creature=ai;
-            var motion=ai.GetComponentInChildren<CreatureVisualMotion>();
-            threat.emitters=motion.spatialAnchors.Select(t=>t.GetComponent<SpatialSoundEmitter>()).Where(e=>e).ToArray();
+            // Audio belongs to the encounter, not to a particular visible model.
+            // Keep existing sources when the old visual rig is disabled/replaced.
+            var existing=threat.emitters??Array.Empty<SpatialSoundEmitter>();
+            threat.emitters=existing.Where(e=>e).Distinct().ToArray();
+            if(threat.emitters.Length==0)
+                threat.emitters=Object.FindObjectsByType<SpatialSoundEmitter>(FindObjectsInactive.Include,FindObjectsSortMode.None)
+                    .Where(e=>e.clips!=null && e.clips.Any(c=>c && c.name.StartsWith("creature_",StringComparison.Ordinal))).ToArray();
             AudioSource Source(string name,float volume)
             {
                 var t=ai.transform.Find(name);if(!t){t=new GameObject(name).transform;t.SetParent(ai.transform,false);}

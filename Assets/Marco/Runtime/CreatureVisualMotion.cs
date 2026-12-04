@@ -25,7 +25,7 @@ namespace LoQueCallaste
             Vector3 current = movementRoot.position;
             // Reuse the existing mix and suppression channels, rather than duplicating emitters.
             foreach (var anchor in spatialAnchors)
-                if (anchor) anchor.position = transform.TransformPoint(0, 1.5f, 0);
+                if (anchor) anchor.position = movementRoot.position+Vector3.up*.5f;
             if (!sampled || Time.deltaTime <= 0 || Time.timeScale <= 0)
             {
                 previous = current; sampled = true;

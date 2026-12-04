@@ -1,4 +1,12 @@
-# La figura de piedra · Unspoken
+# Criatura actual · MonsterPSX
+
+La escena principal sigue `main 44daa8c`: el padre `Criatura` usa el hijo `MonsterPSX`, con su textura/material del equipo, y mantiene `Unspoken_Effigy` desactivado. La IA, NavMesh, escondites, culpa y audio pertenecen al padre. Respiración y roce siguen su posición mediante `CreatureThreatAudio`; no dependen del rig desactivado.
+
+La raíz de navegación usa escala unitaria; la escala se compensa en los hijos para conservar el tamaño visible del modelo del equipo, que se apoya sobre el suelo navegable. La persecución busca la base de la cápsula del jugador, evitando que su altura impida encontrar una ruta. `CinematicSchoolAudioSetup.RebaseSchoolAndPlayer` adapta la escena actual y rehornea; revisar las precauciones sobre el enlace de azotea antes de repetirlo.
+
+El integrador y la fuente Blender de abajo son herramientas históricas de la figura anterior. No ejecutar `CreatureDelivery.Integrate` sobre la entrega actual: volvería a insertar el visual antiguo. La integración actual conserva los recursos históricos, pero no los reactiva.
+
+## Archivo: la figura de piedra · Unspoken
 
 Modelo original inspirado en la referencia visual de Marco: efigie sin rostro ni brazos, cabeza inclinada, hombros erosionados, cintura estrecha y piernas largas. Piedra gris marfil con manchas, grietas y cavidades minerales; no utiliza modelos extraídos de otros videojuegos.
 

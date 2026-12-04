@@ -54,10 +54,10 @@ namespace LoQueCallaste.Editor
                         InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
                         new GameObject("Input review driver").AddComponent<CreatureReviewInputDriver>();
                         Application.runInBackground=true;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
-                        var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=new Vector3(300,-.25f,300);floor.transform.localScale=new Vector3(200,.5f,200);
+                        var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=new Vector3(3000,-.25f,3000);floor.transform.localScale=new Vector3(200,.5f,200);
                         Relocate(ArenaSpawn());player.transform.rotation=Quaternion.identity;
                         Physics.SyncTransforms();
-                        var sources=new List<NavMeshBuildSource>();var bounds=new Bounds(new Vector3(300,1,300),new Vector3(200,8,200));
+                        var sources=new List<NavMeshBuildSource>();var bounds=new Bounds(new Vector3(3000,1,3000),new Vector3(200,8,200));
                         NavMeshBuilder.CollectSources(bounds,Physics.DefaultRaycastLayers & ~(1<<31),NavMeshCollectGeometry.PhysicsColliders,0,
                             new List<NavMeshBuildMarkup>{new NavMeshBuildMarkup{root=player.transform,ignoreFromBuild=true}},sources);
                         var settings=NavMesh.GetSettingsByIndex(0);settings.agentRadius=.32f;settings.agentHeight=2.05f;
@@ -80,15 +80,15 @@ namespace LoQueCallaste.Editor
                     case 4:
                         Check(player.IsCrouched,"Postura agachada se mantiene durante el movimiento");Keys();
                         Check(Object.FindFirstObjectByType<PlayerAudioLink>().footsteps.CurrentGait==SurfaceFootsteps.Gait.Crouch,"Postura real selecciona pasos de sigilo");
-                        ceiling=GameObject.CreatePrimitive(PrimitiveType.Cube);ceiling.transform.position=new Vector3(300,2.15f,300);ceiling.transform.localScale=new Vector3(3,.4f,3);Physics.SyncTransforms();
+                        ceiling=GameObject.CreatePrimitive(PrimitiveType.Cube);ceiling.transform.position=new Vector3(3000,2.15f,3000);ceiling.transform.localScale=new Vector3(3,.4f,3);Physics.SyncTransforms();
                         Check(!player.movement.TrySetCrouched(false) && player.IsCrouched,"Techo bajo impide ponerse de pie");
                         ceiling.SetActive(false);Physics.SyncTransforms();Check(player.movement.TrySetCrouched(false),"Sin techo puede volver a levantarse");
                         Keys();Wait(.1f);break;
                     case 5:
-                        ai.Initialize();var agent=ai.GetComponent<NavMeshAgent>();agent.Warp(new Vector3(300,0,308));Physics.SyncTransforms();
+                        ai.Initialize();var agent=ai.GetComponent<NavMeshAgent>();agent.Warp(new Vector3(3000,0,3008));Physics.SyncTransforms();
                         ai.playerView.transform.rotation=Quaternion.identity;
                         Check(!ai.TryBlindTeleport(),"No se teletransporta mientras el jugador la está mirando");
-                        agent.Warp(new Vector3(320,0,300));ai.blindSpawnPoints=Array.Empty<Transform>();ai.distanciaMinima=8;ai.distanciaDetras=12;Physics.SyncTransforms();
+                        agent.Warp(new Vector3(3020,0,3000));ai.blindSpawnPoints=Array.Empty<Transform>();ai.distanciaMinima=8;ai.distanciaDetras=12;Physics.SyncTransforms();
                         Check(ai.TryBlindTeleport(),"Aparición fuera de vista encuentra una posición navegable detrás");
                         var offset=ai.transform.position-player.transform.position;offset.y=0;
                         Check(Vector3.Dot(ai.playerView.transform.forward,offset.normalized)<-.2f && offset.magnitude>=8,"Aparición respeta dirección y distancia mínima");
@@ -120,7 +120,7 @@ namespace LoQueCallaste.Editor
         private static Vector3 ArenaSpawn()
         {
             var cc=player.GetComponent<CharacterController>();
-            return new Vector3(300,cc.height*Mathf.Abs(player.transform.lossyScale.y)*.5f-player.transform.TransformVector(cc.center).y+.02f,300);
+            return new Vector3(3000,cc.height*Mathf.Abs(player.transform.lossyScale.y)*.5f-player.transform.TransformVector(cc.center).y+.02f,3000);
         }
         private static void Finish(int code){if(keyboard!=null)InputSystem.RemoveDevice(keyboard);if(navigation.valid)navigation.Remove();EditorApplication.update-=Tick;EditorApplication.Exit(code);}
     }

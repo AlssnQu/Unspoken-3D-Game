@@ -64,10 +64,16 @@ namespace LoQueCallaste.Editor
                         var threat=ai.GetComponent<CreatureThreatAudio>();
                         Check(threat && threat.warning && threat.warningSource && threat.footSource && threat.steps.Length>=4 && threat.steps.All(c=>c),"Aviso y pasos tienen recursos de audio incluidos");
                         Check(threat.warningSource.spatialBlend==1 && threat.footSource.spatialBlend==1,"Aviso y pasos se localizan en audio 3D");
+                        var model=ai.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="MonsterPSX");
+                        var legacy=ai.GetComponentInChildren<CreatureVisualMotion>(true);
+                        Check(model && model.gameObject.activeInHierarchy && legacy && !legacy.gameObject.activeSelf,"MonsterPSX activo y figura anterior desactivada");
+                        Check(threat.emitters.Length==2 && threat.emitters.All(e=>e && e.gameObject.activeInHierarchy),"Respiración y roce están asignados fuera del modelo desactivado");
+                        Check((ai.transform.localScale-Vector3.one).sqrMagnitude<.00001f,"Raíz de navegación a escala unitaria");
                         initial=ai.transform.position;deadline=EditorApplication.timeSinceStartup+.8;break;
                     case 1:
                         Check(ai.State==CriaturaIA.BehaviourState.Stalking,"Con culpa cero conserva el acecho inicial");
                         Check(Vector3.Distance(initial,ai.transform.position)>.1f,"Patrulla se desplaza por la navegación real");
+                        Check(ai.GetComponent<CreatureThreatAudio>().emitters.All(e=>Vector3.Distance(e.transform.position,ai.transform.position+Vector3.up*.5f)<.1f),"Audio sigue la criatura nueva sin depender del rig anterior");
                         BuildArena();deadline=EditorApplication.timeSinceStartup+.3;break;
                     case 2:
                         Check(ai.NavigationReady,"Agente se coloca en el recinto de pruebas");
@@ -87,12 +93,12 @@ namespace LoQueCallaste.Editor
                         WarpNear();FacePlayer();ai.Tick(2);
                         Check(ai.State==CriaturaIA.BehaviourState.AttackWarning && player.Health==100,"Anuncio de ataque concede tiempo para reaccionar");
                         ai.Tick(.2f);Check(player.Health==100,"Aviso no causa daño inmediato");
-                        var blocker=GameObject.CreatePrimitive(PrimitiveType.Cube);blocker.name="Review attack cover";blocker.transform.position=new Vector3(204,1.5f,199.5f);blocker.transform.localScale=new Vector3(1,3,.2f);
+                        var blocker=GameObject.CreatePrimitive(PrimitiveType.Cube);blocker.name="Review attack cover";blocker.transform.position=new Vector3(2004,1.5f,1999.5f);blocker.transform.localScale=new Vector3(1,3,.2f);
                         Physics.SyncTransforms();ai.Tick(1);Check(player.Health==100,"Cobertura cancela el impacto y bloquea daño a través de paredes");
                         blocker.SetActive(false);Physics.SyncTransforms();FacePlayer();ai.Tick(1);ai.Tick(1);
                         Check(player.Health==65,"Impacto confirmado aplica exactamente 35 de daño");
                         ai.Tick(10);Check(player.Health==65,"Inmunidad impide daño acumulado en el mismo instante");
-                        agent.ResetPath();agent.Warp(new Vector3(197,0,205));deadline=EditorApplication.timeSinceStartup+.2;break;
+                        agent.ResetPath();agent.Warp(new Vector3(1997,0,2005));deadline=EditorApplication.timeSinceStartup+.2;break;
                     case 4:
                         ai.transform.rotation=Quaternion.LookRotation(ai.transform.position-player.transform.position);
                         spot=new GameObject("Review hiding spot").AddComponent<CreatureHidingSpot>();spot.transform.position=player.transform.position;
@@ -102,7 +108,7 @@ namespace LoQueCallaste.Editor
                         Check(Mathf.Abs(cc.bounds.min.y-foot)<.01f,"Agacharse conserva los pies sobre el suelo");
                         FacePlayer();Check(!ai.EvaluateVisibility(),"Escondite no descubierto rompe la detección");
                         player.LeaveHiding();Check(!player.IsHiding && !player.IsCrouched,"Salir restaura la postura anterior");
-                        agent.Warp(new Vector3(204,0,196));FacePlayer();Physics.SyncTransforms();
+                        agent.Warp(new Vector3(2004,0,1996));FacePlayer();Physics.SyncTransforms();
                         Check(ai.EvaluateVisibility(),"Línea de visión válida antes de entrar observado");
                         Check(player.EnterHiding(spot) && player.HidingCompromised && !player.IsConcealed,"Si ve la entrada, el escondite queda comprometido");player.LeaveHiding();
                         Time.timeScale=0;initial=ai.transform.position;ai.Tick(1);
@@ -114,7 +120,7 @@ namespace LoQueCallaste.Editor
                         Check(player.TakeDamage(1),"Puede recibir daño durante una inspección en el mundo");player.presentation.StopPresentation();
                         player.presentation.PlayFlashlight();Check(player.EncounterSuspended && !player.TakeDamage(100),"Presentación inicial protegida sin romper controles");
                         ai.Tick(.1f);Check(ai.State==CriaturaIA.BehaviourState.Suspended,"Presentación inicial suspende también el movimiento enemigo");player.presentation.StopPresentation();
-                        var exitObj=new GameObject("Review final exit");exitObj.transform.position=new Vector3(204,.1f,202);
+                        var exitObj=new GameObject("Review final exit");exitObj.transform.position=new Vector3(2004,.1f,2002);
                         var exitBox=exitObj.AddComponent<BoxCollider>();exitBox.isTrigger=true;exitBox.size=new Vector3(1,3,1);exitBox.center=Vector3.up;
                         var exit=exitObj.AddComponent<CreatureEscapeExit>();
                         var gate=new GameObject("Review final chase gate").AddComponent<CreatureFinalChaseGate>();gate.creature=ai;gate.exit=exit;
@@ -158,20 +164,21 @@ namespace LoQueCallaste.Editor
             ai.enabled=false;player.movement.enabled=false;
             var cc=player.GetComponent<CharacterController>();
             float standingY=cc.height*Mathf.Abs(player.transform.lossyScale.y)*.5f-player.transform.TransformVector(cc.center).y+.02f;
-            cc.enabled=false;player.transform.position=new Vector3(204,standingY,200);cc.enabled=true;
-            var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.name="Review floor";floor.transform.position=new Vector3(200,-.25f,200);floor.transform.localScale=new Vector3(30,.5f,30);
-            wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.name="Review occlusion wall";wall.transform.position=new Vector3(200,1.5f,200);wall.transform.localScale=new Vector3(.5f,3,6);
+            cc.enabled=false;player.transform.position=new Vector3(2004,standingY,2000);cc.enabled=true;
+            var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.name="Review floor";floor.transform.position=new Vector3(2000,-.25f,2000);floor.transform.localScale=new Vector3(30,.5f,30);
+            wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.name="Review occlusion wall";wall.transform.position=new Vector3(2000,1.5f,2000);wall.transform.localScale=new Vector3(.5f,3,6);
             Physics.SyncTransforms();
             var settings=NavMesh.GetSettingsByIndex(0);settings.agentRadius=.32f;settings.agentHeight=2.05f;settings.overrideVoxelSize=true;settings.voxelSize=.08f;
-            var bounds=new Bounds(new Vector3(200,1,200),new Vector3(30,8,30));var sources=new List<NavMeshBuildSource>();
+            var bounds=new Bounds(new Vector3(2000,1,2000),new Vector3(30,8,30));var sources=new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(bounds,Physics.DefaultRaycastLayers & ~(1<<31),NavMeshCollectGeometry.PhysicsColliders,0,
                 new List<NavMeshBuildMarkup>{new NavMeshBuildMarkup{root=player.transform,ignoreFromBuild=true},new NavMeshBuildMarkup{root=ai.transform,ignoreFromBuild=true}},sources);
+            Check(sources.Count==2,"Recinto aislado de la geometría y terreno del colegio");
             arenaNav=NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(settings,sources,bounds,Vector3.zero,Quaternion.identity));
-            agent.Warp(new Vector3(196,0,200));agent.ResetPath();ai.puntosRecorrido=Array.Empty<Transform>();ai.Initialize();
+            agent.Warp(new Vector3(1996,0,2000));agent.ResetPath();ai.puntosRecorrido=Array.Empty<Transform>();ai.Initialize();
             ai.sightMemorySeconds=.5f;ai.searchSeconds=.6f;
         }
         private static void FacePlayer(){var d=player.transform.position-ai.transform.position;d.y=0;if(d.sqrMagnitude>.01f)ai.transform.rotation=Quaternion.LookRotation(d);}
-        private static void WarpNear(){agent.ResetPath();agent.Warp(new Vector3(204,0,198.9f));Physics.SyncTransforms();}
+        private static void WarpNear(){agent.ResetPath();agent.Warp(new Vector3(2004,0,1998.9f));Physics.SyncTransforms();}
         private static void CaptureEnding(CreatureEncounterUI ui)
         {
             var canvas=ui.GetComponent<Canvas>();var camera=player.creature.playerView;

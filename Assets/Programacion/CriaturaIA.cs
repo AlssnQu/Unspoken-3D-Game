@@ -42,6 +42,7 @@ public class CriaturaIA : MonoBehaviour
     public event Action<BehaviourState> StateChanged;
     private NavMeshAgent agent;
     private NavMeshPath path;
+    private CharacterController playerBody;
     private readonly RaycastHit[] rayHits = new RaycastHit[48];
     private readonly Collider[] overlaps = new Collider[32];
     private int waypoint, searchStep;
@@ -56,6 +57,7 @@ public class CriaturaIA : MonoBehaviour
         if (!jugador) { var p = GameObject.FindGameObjectWithTag("Player"); if (p) jugador = p.transform; }
         if (!playerState && jugador) playerState = jugador.GetComponent<CreaturePlayerState>();
         if (!playerView && jugador) playerView = jugador.GetComponentInChildren<Camera>();
+        playerBody=jugador?jugador.GetComponent<CharacterController>():null;
         apparitionClock = Mathf.Max(1, tiempoEntreApariciones); cooldown = .8f; initialized = true;
         if (agent) { agent.updateRotation = true; agent.autoBraking = true; agent.autoRepath = true; }
     }
@@ -85,12 +87,12 @@ public class CriaturaIA : MonoBehaviour
         bool concealed = playerState && playerState.IsConcealed;
         if (CanSeePlayer && !concealed)
         {
-            LastKnownPosition = jugador.position; unseen = 0;
+            LastKnownPosition = PlayerGroundPoint; unseen = 0;
             Suspicion01 = Mathf.MoveTowards(Suspicion01, 1, delta / Mathf.Max(.22f, recognitionSeconds - Guilt * .07f));
         }
         else { unseen += delta; Suspicion01 = Mathf.MoveTowards(Suspicion01, 0, delta * .55f); }
         if (FinalChaseActive && !concealed)
-        { LastKnownPosition = jugador.position; if (State != BehaviourState.AttackWarning) ChangeState(BehaviourState.Chasing); }
+        { LastKnownPosition = PlayerGroundPoint; if (State != BehaviourState.AttackWarning) ChangeState(BehaviourState.Chasing); }
         else if (CanSeePlayer && Suspicion01 >= .99f && State != BehaviourState.AttackWarning) ChangeState(BehaviourState.Chasing);
         if (State == BehaviourState.AttackWarning)
         {
@@ -134,6 +136,8 @@ public class CriaturaIA : MonoBehaviour
         ChangeState(BehaviourState.Stalking); Patrol(false); UpdateApparition(delta);
     }
     public int Guilt => NivelCulpa.instancia ? Mathf.Max(0, NivelCulpa.instancia.nivelCulpa) : 0;
+    private Vector3 PlayerGroundPoint => playerBody && playerBody.enabled
+        ? new Vector3(jugador.position.x,playerBody.bounds.min.y+.12f,jugador.position.z):jugador.position;
     private float DistanceToPlayer
     {
         get
@@ -173,11 +177,11 @@ public class CriaturaIA : MonoBehaviour
     }
     private bool TryHearPlayer(out Vector3 point)
     {
-        point = jugador.position;
+        point = PlayerGroundPoint;
         if (!playerState || playerState.IsHiding || playerState.MovementSpeed < .2f) return false;
         float radius = playerState.IsCrouched ? 1.4f : playerState.IsSprinting ? 12 : 6;
-        if (!ClearLine(Eye, point + Vector3.up * .3f)) radius *= .45f;
-        return Vector3.Distance(Eye, point) <= radius;
+        if (!ClearLine(Eye, jugador.position + Vector3.up * .3f)) radius *= .45f;
+        return Vector3.Distance(Eye, jugador.position) <= radius;
     }
     private void Patrol(bool keepDistance)
     {
@@ -194,7 +198,7 @@ public class CriaturaIA : MonoBehaviour
         agent.speed = Mathf.Max(.1f, speed); agent.stoppingDistance = stoppingDistance;
         if (repathClock > 0 && agent.hasPath) { agent.isStopped = false; return; }
         repathClock = .2f;
-        if (NavMesh.SamplePosition(destination, out var hit, 1.5f, agent.areaMask)
+        if (NavMesh.SamplePosition(destination, out var hit, 2.5f, agent.areaMask)
             && agent.CalculatePath(hit.position, path) && path.status == NavMeshPathStatus.PathComplete)
         { agent.SetPath(path); agent.isStopped = false; }
         else StopMotor(); // Never fall back to walking straight through walls.
@@ -216,7 +220,7 @@ public class CriaturaIA : MonoBehaviour
         if (!NavigationReady || !jugador || !playerView || (playerState && (playerState.IsHiding || playerState.EncounterSuspended))) return false;
         if (State == BehaviourState.Chasing || State == BehaviourState.AttackWarning || FinalChaseActive || VisibleToPlayer(transform.position)) return false;
         if (blindSpawnPoints != null) foreach (var candidate in blindSpawnPoints) if (candidate && TryTeleportCandidate(candidate.position)) return true;
-        Vector3 behind = jugador.position - playerView.transform.forward * Mathf.Max(distanciaMinima, distanciaDetras);
+        Vector3 behind = PlayerGroundPoint - playerView.transform.forward * Mathf.Max(distanciaMinima, distanciaDetras);
         return TryTeleportCandidate(behind);
     }
     private bool TryTeleportCandidate(Vector3 desired)
@@ -248,7 +252,7 @@ public class CriaturaIA : MonoBehaviour
     public void BeginFinalChase()
     {
         FinalChaseActive = true; Suspicion01 = 1;
-        if (jugador) LastKnownPosition = jugador.position;
+        if (jugador) LastKnownPosition = PlayerGroundPoint;
         ChangeState(BehaviourState.Chasing);
     }
     private void OnDisable() { StopMotor(); }

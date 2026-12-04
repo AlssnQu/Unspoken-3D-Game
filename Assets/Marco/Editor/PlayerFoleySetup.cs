@@ -53,7 +53,8 @@ namespace LoQueCallaste.Editor
                 var size=collider.bounds.size;if(collider.isTrigger || size.x<2 || size.z<2 || size.y>1.2f)continue;
                 string materials=string.Join(" ",collider.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials).Where(m=>m).Select(m=>m.name.ToLowerInvariant()));
                 bool tile=materials.Contains("tile")||materials.Contains("ceramic")||materials.Contains("baldosa");
-                bool wood=materials.Contains("wood")||materials.Contains("parquet")||materials.Contains("madera");
+                bool wood=materials.Contains("wood")||materials.Contains("parquet")||materials.Contains("madera")
+                    ||collider.name.StartsWith("wood floor",StringComparison.OrdinalIgnoreCase);
                 if(!tile && !wood)continue;
                 var marker=collider.GetComponent<FootstepSurface>();if(!marker)marker=collider.gameObject.AddComponent<FootstepSurface>();
                 marker.surface=tile?SchoolSurface.Tile:SchoolSurface.Wood;marked++;

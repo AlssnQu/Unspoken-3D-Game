@@ -1,13 +1,17 @@
 PULIDO DE AUDIO Y CINEMÁTICAS — 4 DE DICIEMBRE DE 2026
 
 ITERACIÓN POSTERIOR: PASOS DEL JUGADOR, OCLUSIÓN Y FRASES
-Base 365887d, main fc936a9.
+Base inicial 365887d, sincronizada después con main 44daa8c (PR 54/56: MonsterPSX y paredes exteriores).
+- Resuelta Example por documentos YAML: se conservan colegio, paredes exteriores, terreno, MonsterPSX/material y la lógica de la entrega. Unspoken_Effigy queda desactivado.
+- Audio desacoplado del rig anterior; las fuentes existentes siguen a la IA incluso con Effigy inactivo. Raíz de navegación unitaria, preservando el tamaño visible del modelo nuevo en sus hijos; modelo apoyado en suelo. NavMesh actualizado: 451 fuentes, 1412 vértices.
+- Corregido destino de persecución/búsqueda/escape hacia la base de la cápsula actual del jugador, para admitir la altura de main. Los recintos de pruebas se aislaron del terreno del colegio; la comprobación de rodear paredes se conserva y aprueba.
 - PlayerAudioLink y sus fuentes estaban ausentes en Example. Ahora se conectan al CharacterController y a la linterna reales: pasos y clics 3D en Efectos, con suspensión durante inspecciones/recuerdos y restauración de controles.
 - Caminar, agacharse y esprintar cambian intensidad, cadencia y variación de tono. La postura agachada tiene prioridad. No se modifica la lógica de movimiento ni batería. Las colas usan reproducción superpuesta; la pausa bloquea nuevos pasos y pausa el audio que siga activo.
 - Cadencia limitada para impedir ráfagas en un frame; sin pasos quieto o en el aire. El perfil sonoro responde al esprint real y al estado de postura del controlador del equipo.
 - Oclusión mediante tres trayectorias: timbre parcial en bordes, transición logarítmica de frecuencia, sin cambio de filtro durante pausa. Se conserva el filtro original al desactivar y se ignoran triggers, la utilería de la capa 31 cuando está excluida y la parte cercana de la propia luminaria.
 - La primera frase de inspección sale con un desvanecimiento de 220 ms; la segunda conserva su entrada y tiempo originales. No se cambian los agarres de manos ni los clips de voz.
 - Métodos de revisión: SpatialPresentationPolishReview.Run y CreatureInputReview.Run, además de las regresiones de cinemáticas, teléfono, mezcla y criatura descritas debajo.
+- 42 superficies identificadas por material o nombre del prefab; el material explícito de baldosa tiene prioridad sobre el nombre wood floor. Hay verificación de raycast sobre madera real del mapa.
 
 HISTORIAL DEL PULIDO ANTERIOR
 

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -39,6 +40,11 @@ namespace LoQueCallaste.Editor
                 {
                     case 0:
                         var real=Object.FindFirstObjectByType<SurfaceFootsteps>();
+                        var surfaces=Object.FindObjectsByType<FootstepSurface>(FindObjectsSortMode.None);
+                        Check(surfaces.Any(s=>s.surface==SchoolSurface.Tile) && surfaces.Any(s=>s.surface==SchoolSurface.Wood),"Colegio tiene marcadores reales de baldosa y madera");
+                        var wood=surfaces.First(s=>s.surface==SchoolSurface.Wood).GetComponent<Collider>();
+                        Check(wood && Physics.Raycast(wood.bounds.center+Vector3.up*(wood.bounds.extents.y+.15f),Vector3.down,out var floor,.4f,Physics.DefaultRaycastLayers & ~(1<<31),QueryTriggerInteraction.Ignore)
+                            && floor.collider.GetComponentInParent<FootstepSurface>().surface==SchoolSurface.Wood,"Raycast de suelo identifica la madera colocada");
                         feet=new GameObject("Review footsteps").AddComponent<SurfaceFootsteps>();source=feet.GetComponent<AudioSource>();source.volume=.02f;
                         feet.tileClips=real.tileClips;feet.woodClips=real.woodClips;
                         feet.SetLocomotion(false,false);Check(feet.PlayStep(SchoolSurface.Tile),"Paso de caminar usa grabación incluida");float walk=feet.LastStepGain;
@@ -86,12 +92,12 @@ namespace LoQueCallaste.Editor
         }
         private static void BuildOcclusion()
         {
-            var fixture=GameObject.CreatePrimitive(PrimitiveType.Cube);fixture.transform.position=new Vector3(300,2,300.2f);fixture.transform.localScale=new Vector3(.2f,.2f,.1f);
-            var emitter=new GameObject("Review occlusion");emitter.transform.SetParent(fixture.transform);emitter.transform.position=new Vector3(300,2,300);
+            var fixture=GameObject.CreatePrimitive(PrimitiveType.Cube);fixture.transform.position=new Vector3(4000,2,4000.2f);fixture.transform.localScale=new Vector3(.2f,.2f,.1f);
+            var emitter=new GameObject("Review occlusion");emitter.transform.SetParent(fixture.transform);emitter.transform.position=new Vector3(4000,2,4000);
             emitter.AddComponent<AudioSource>();filter=emitter.AddComponent<AudioLowPassFilter>();filter.cutoffFrequency=22000;occlusion=emitter.AddComponent<SimpleAudioOcclusion>();
-            var listener=GameObject.CreatePrimitive(PrimitiveType.Sphere);listener.transform.position=new Vector3(300,2,306);occlusion.listener=listener.transform;
+            var listener=GameObject.CreatePrimitive(PrimitiveType.Sphere);listener.transform.position=new Vector3(4000,2,4006);occlusion.listener=listener.transform;
             occlusion.obstacles=Physics.DefaultRaycastLayers & ~(1<<31);
-            wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.transform.position=new Vector3(300,2,303);wall.transform.localScale=new Vector3(4,4,.2f);Physics.SyncTransforms();
+            wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.transform.position=new Vector3(4000,2,4003);wall.transform.localScale=new Vector3(4,4,.2f);Physics.SyncTransforms();
         }
         private static void Finish(int code){Time.timeScale=1;if(presentation)presentation.StopPresentation();EditorApplication.update-=Tick;EditorApplication.Exit(code);}
     }

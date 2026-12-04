@@ -9,10 +9,27 @@ namespace LoQueCallaste.Editor
 {
     public static class CinematicSchoolAudioSetup
     {
+        public static void RebaseSchoolAndPlayer(){RebaseSchool();PlayerFoleySetup.Integrate();}
         public static void RebaseSchool()
         {
             // Rebuild navigation from the updated school's colliders, preserving its player and map.
             CreatureEncounterSetup.Integrate();
+            var ai=Object.FindFirstObjectByType<CriaturaIA>();
+            var teamModel=ai.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="MonsterPSX");
+            if(teamModel)
+            {
+                var renderers=teamModel.GetComponentsInChildren<Renderer>(true);
+                if(renderers.Length>0 && UnityEngine.AI.NavMesh.SamplePosition(ai.transform.position,out var ground,2,UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    var bounds=renderers[0].bounds;foreach(var renderer in renderers.Skip(1))bounds.Encapsulate(renderer.bounds);
+                    teamModel.position+=Vector3.up*(ground.position.y-bounds.min.y);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(teamModel);
+                    var legacy=ai.GetComponentInChildren<CreatureVisualMotion>(true);
+                    if(legacy){legacy.gameObject.SetActive(false);PrefabUtility.RecordPrefabInstancePropertyModifications(legacy.gameObject);}
+                    teamModel.gameObject.SetActive(true);
+                    Debug.Log("TEAM_CREATURE_INTEGRATED visible="+teamModel.name+" height="+bounds.size.y+" scale="+teamModel.lossyScale+" legacyInactive=true");
+                }
+            }
             var presentation=Object.FindFirstObjectByType<ObjectMemoryPresentation>();
             var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Marco/Audio/fluorescentstart.wav");
             var sources=Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Where(s=>s.clip==clip).ToArray();
