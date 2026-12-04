@@ -1,5 +1,14 @@
 ENTREGA DE AUDIO Y CINEMÁTICAS — 3 DE DICIEMBRE DE 2026
 
+SINCRONIZACIÓN DEL PR 48 CON MAIN fc3f314
+- Resuelta Example conservando los 2806 documentos YAML de la rama de cinemáticas, los 16 documentos nuevos de main y las raíces nuevas del nivel. No se reconstruye la jerarquía de las cinemáticas para resolver la fusión.
+- Se mantienen íntegros los cambios del PR 47: NivelCulpa, ControladorCulpa, criatura, puntos de recorrido, sonido de tormento y llamada desde FlashbackTelefono.
+- MainScenePreservationReview.RunTeamContent: 610 objetos del equipo conservan nombre, estado, transformación y malla frente a origin/main. Se excluye de la comparación la jerarquía propia de las cinemáticas que modifica este PR.
+- ObjectCinematicsReview.RunExistingIntegrated: 92 comprobaciones de las cuatro secuencias, agarre, textos, cámara y devolución de control aprobadas en Play, sin regenerar Example.
+- PhoneIntegrationReview.RunIntegrated: 27 comprobaciones aprobadas. La inspección no aumenta la culpa; al terminar el recuerdo la incrementa una sola vez, incluso repitiendo Interactuar, y conserva los aumentos de agresividad, volumen y tono del tormento.
+- MainGameplayCinematicsReview.Run: 8 comprobaciones y 295 dependencias con metadatos y GUID válidos.
+- Compilación de Windows del juego del equipo aprobada tras la fusión, con salida 0 (MainCinematicsDelivery.BuildGame).
+
 PULIDO POSTERIOR AL PR 46
 Base: main 4edb519, entrega anterior fusionada por AlssnQu.
 - Movimiento de entrada/salida con aceleración suave y peso diferenciado por objeto.

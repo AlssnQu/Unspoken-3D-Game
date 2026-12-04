@@ -73,6 +73,15 @@ namespace LoQueCallaste.Editor
             EditorApplication.EnterPlaymode();
         }
 
+        public static void RunExistingIntegrated()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Example.unity");
+            SessionState.SetBool(Pending, true);
+            SessionState.SetInt(Pending + ".start", 0);
+            SessionState.SetInt(Pending + ".end", 4);
+            EditorApplication.EnterPlaymode();
+        }
+
         private static void Check(bool ok, string name)
         {
             if (!ok) throw new InvalidOperationException(name);

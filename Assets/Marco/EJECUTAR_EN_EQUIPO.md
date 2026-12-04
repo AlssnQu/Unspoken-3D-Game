@@ -20,6 +20,7 @@ Abrir `Assets/Scenes/MainMenu.unity` y ejecutar Play, o abrir directamente `Asse
 
 - La primera activación de la linterna con **F** reproduce su presentación. Al terminar, conserva el estado encendido y devuelve los controles. Los siguientes encendidos no repiten la cinemática.
 - Interactuar con el **teléfono que colocó Daya**, usando E o clic y el raycast existente, inicia la inspección del celular. Después invoca el evento original del equipo y reproduce el recuerdo con su fundido, subtítulos y señales de texto. Al terminar, el teléfono se retira y regresa el movimiento.
+- La finalización del recuerdo conserva el enlace del equipo con `NivelCulpa`: incrementa la culpa, la agresividad de la criatura y el volumen/tono del tormento. La inspección previa del objeto no incrementa la culpa.
 - Las cuatro presentaciones también se pueden probar en Play desde **Marco > Cinemáticas > Probar en Play**. Esta opción es del editor; no añade teclas de laboratorio ni instrucciones de depuración al juego publicado.
 
 La cinemática conserva los estados anteriores de cámara, HUD, movimiento, mezcla y luces. Los objetos siguen una referencia de cámara independiente de la escala del jugador para evitar deformar las manos.
@@ -49,6 +50,7 @@ Las salidas `Builds`, `Library`, `Temp` y `Logs` no se deben subir. El código, 
 Con el editor cerrado, se pueden ejecutar por línea de comandos:
 
 - `LoQueCallaste.Editor.ObjectCinematicsReview.RunIntegrated`: las cuatro presentaciones sobre `Example` real.
+- `LoQueCallaste.Editor.ObjectCinematicsReview.RunExistingIntegrated`: verifica las cuatro presentaciones de la escena ya integrada, sin reconstruir su jerarquía; usar después de resolver una fusión de Example.
 - `LoQueCallaste.Editor.ObjectCinematicsReview.RunPhoneIntegrated`: solo el teléfono en Example, incluyendo contacto de pulgares y dedos detrás de la carcasa.
 - `LoQueCallaste.Editor.PhoneIntegrationReview.RunIntegrated`: interacción, recuerdo y devolución de control del teléfono.
 - `LoQueCallaste.Editor.MainGameplayCinematicsReview.Run`: dependencias y primera activación de linterna; contratos de notas y mochila.

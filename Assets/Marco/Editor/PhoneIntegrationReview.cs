@@ -17,6 +17,9 @@ namespace LoQueCallaste.Editor
         private static ObjectMemoryPresentation presentation;
         private static PlayableDirector director;
         private static MemoryAudioLink memory;
+        private static NivelCulpa guilt;
+        private static int initialGuilt;
+        private static float initialSpeed, initialDistance, initialInterval, initialTormentVolume, initialTormentPitch;
 
         static PhoneIntegrationReview()
         {
@@ -65,6 +68,21 @@ namespace LoQueCallaste.Editor
                         director = presentation.teamPhoneDirector;
                         memory = director.GetComponent<MemoryAudioLink>();
                         Check(phone && player && director && memory, "Componentes reales del equipo conectados");
+                        guilt = Object.FindFirstObjectByType<NivelCulpa>();
+                        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Example")
+                            Check(guilt && NivelCulpa.instancia == guilt && guilt.criatura && guilt.sonidoTormento
+                                && guilt.criatura.jugador == player.transform && guilt.criatura.puntosRecorrido.Length == 2
+                                && Array.TrueForAll(guilt.criatura.puntosRecorrido, point => point),
+                                "Controlador de culpa, criatura, jugador y puntos del equipo conectados");
+                        if (guilt)
+                        {
+                            initialGuilt = guilt.nivelCulpa;
+                            initialSpeed = guilt.criatura.velocidad;
+                            initialDistance = guilt.criatura.distanciaMinima;
+                            initialInterval = guilt.criatura.tiempoEntreApariciones;
+                            initialTormentVolume = guilt.sonidoTormento.volume;
+                            initialTormentPitch = guilt.sonidoTormento.pitch;
+                        }
                         Check(!presentation.reviewVoicesEnabled && presentation.voice.mute,
                             "Introducción usa efectos y subtítulos sin narración robótica audible");
                         phone.SendMessage("Interactuar", SendMessageOptions.RequireReceiver);
@@ -74,6 +92,7 @@ namespace LoQueCallaste.Editor
                         Check(presentation.IsPlaying && presentation.CurrentShot == 1, "Trigger inicia inspección visual");
                         Check(!player.enabled, "Jugador permanece bloqueado durante inspección");
                         Check(director.state != PlayState.Playing, "Timeline espera la inspección");
+                        if (guilt) Check(guilt.nivelCulpa == initialGuilt, "La inspección no aumenta la culpa antes del recuerdo");
                         Check(!memory.fade || memory.fade.alpha < .05f, "El fundido no tapa el objeto durante la introducción");
                         phone.SendMessage("Interactuar", SendMessageOptions.RequireReceiver);
                         deadline = EditorApplication.timeSinceStartup + presentation.shots[1].duration + .8;
@@ -106,6 +125,17 @@ namespace LoQueCallaste.Editor
                         Check(player.enabled, "Flujo original devuelve movimiento");
                         Check(!presentation.IsPlaying && presentation.overlay.alpha == 0, "Presentación visual limpia al salir");
                         Check(memory.fade.alpha < .05f, "Fundido vuelve al juego");
+                        if (guilt)
+                        {
+                            Check(guilt.nivelCulpa == initialGuilt + 1, "El recuerdo aumenta la culpa una sola vez pese a repetir Interactuar");
+                            Check(Mathf.Approximately(guilt.criatura.velocidad, initialSpeed + guilt.aumentoVelocidadPorNivel), "Se conserva el aumento de velocidad de la criatura");
+                            Check(Mathf.Approximately(guilt.criatura.distanciaMinima, Mathf.Max(2.5f, initialDistance - guilt.reduccionDistanciaPorNivel))
+                                && Mathf.Approximately(guilt.criatura.tiempoEntreApariciones, Mathf.Max(5, initialInterval - guilt.reduccionTiempoPorNivel)),
+                                "Se conservan distancia y frecuencia de aparición por culpa");
+                            Check(Mathf.Approximately(guilt.sonidoTormento.volume, Mathf.Min(1, initialTormentVolume + .25f))
+                                && Mathf.Approximately(guilt.sonidoTormento.pitch, Mathf.Min(1.3f, initialTormentPitch + .08f)),
+                                "El tormento aumenta volumen y tono al terminar el recuerdo");
+                        }
                         Finish(0);
                         break;
                 }
