@@ -27,6 +27,8 @@ Abrir `Assets/Scenes/MainMenu.unity` y ejecutar Play, o abrir directamente `Asse
 
 La cinemática conserva los estados anteriores de cámara, HUD, movimiento, mezcla y luces. Los objetos siguen una referencia de cámara independiente de la escala del jugador para evitar deformar las manos.
 
+El pulido de continuidad añade movimiento respiratorio suave con dos ritmos, colas de foley superpuestas y envolventes de entrada/salida sin cambiar los agarres. El fundido usa una curva suave. Al pausar el juego también se detienen el Timeline, el motivo de transición y la evolución de la mezcla; el subtítulo permanece visible y reanudar no repite su señal sonora. Las voces sintéticas siguen silenciadas por defecto.
+
 ## Notas y mochila
 
 Las presentaciones están listas y se pueden ejecutar desde el menú anterior o las escenas de revisión. Su colocación narrativa definitiva en el colegio corresponde a los objetos que prepare el equipo; esta entrega no inventa ubicaciones nuevas en el mapa.
@@ -57,6 +59,8 @@ Con el editor cerrado, se pueden ejecutar por línea de comandos:
 - `LoQueCallaste.Editor.PhoneIntegrationReview.RunIntegrated`: interacción, recuerdo y devolución de control del teléfono.
 - `LoQueCallaste.Editor.MainGameplayCinematicsReview.Run`: dependencias y primera activación de linterna; contratos de notas y mochila.
 - `LoQueCallaste.Editor.CinematicPolishReview.Run`: pausa/reanudación del audio, cancelación y niveles de efectos cercanos en Example.
+- `LoQueCallaste.Editor.CinematicPolishReview.RunExistingIntegrated`: comprueba el pulido sobre la escena existente sin reconstruirla; usar para la entrega compartida.
+- `LoQueCallaste.Editor.CinematicContinuityReview.Run`: envolventes de audio, pausa del Timeline/fundido/subtítulos, señal de texto única y conservación de culpa al reanudar. No guarda cambios de escena.
 
 Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
 
