@@ -57,6 +57,7 @@ namespace LoQueCallaste
         public Light playerFlashlight;
         public bool IsPlaying => current >= 0;
         public int CurrentShot => current;
+        public float ElapsedSeconds => elapsed;
         private int current = -1;
         private float elapsed, originalFov;
         private bool[] previousControls;
@@ -67,6 +68,7 @@ namespace LoQueCallaste
         private bool revealed, firstSpoken, secondSpoken;
         private bool released, audioPaused;
         private readonly bool[] pausedSources = new bool[3];
+        private readonly float[] previousEnvelopes = new float[3];
 
         private void OnEnable()
         {
@@ -106,6 +108,11 @@ namespace LoQueCallaste
                 if (teamPhoneDirector.state == PlayState.Playing || (phoneMemory && phoneMemory.IsPresenting)) return;
             }
             current = index;
+            for(int i=0;i<previousEnvelopes.Length;i++)
+            {
+                var source=PresentationSource(i);
+                previousEnvelopes[i]=mix?mix.GetSourceEnvelope(source):source?source.volume:1;
+            }
             if (inspectionLight) inspectionLight.enabled = true;
             elapsed = 0;
             revealed = false;
@@ -184,7 +191,9 @@ namespace LoQueCallaste
             float enter = EaseMotion(elapsed / Mathf.Lerp(1.15f, 1.8f, weight));
             float leave = EaseMotion((elapsed - duration + 1.3f) / 1.3f);
             float hold = enter * (1 - leave);
-            float breathe = Mathf.Sin(elapsed * 1.3f) * Mathf.Lerp(.003f, .0015f, weight);
+            // Two gentle rhythms avoid a mechanically repeating inspection loop.
+            float breathe = (Mathf.Sin(elapsed * 1.17f)+.28f*Mathf.Sin(elapsed*2.03f+.8f))
+                * Mathf.Lerp(.0024f, .0013f, weight);
             float revealBlend = Mathf.SmoothStep(0, 1, (elapsed - shot.revealAt) / 1.6f);
             Vector3 framing = shot.framing + Vector3.up * breathe;
             shot.model.localPosition = Vector3.Lerp(new Vector3(.25f, -.85f, .9f),
@@ -192,6 +201,7 @@ namespace LoQueCallaste
             Vector3 angles = Vector3.Lerp(new Vector3(25, -28, 12),
                 shot.restingRotation + shot.revealRotation * revealBlend, hold);
             angles.y += Mathf.Sin(elapsed * .6f) * Mathf.Lerp(.7f, .3f, weight) * hold;
+            angles.z += Mathf.Sin(elapsed*.83f+.5f)*.16f*hold;
             shot.model.localRotation = Quaternion.Euler(angles);
             if (shot.detail)
                 shot.detail.localRotation = Quaternion.Euler(detailAngles + shot.detailRotation * EaseMotion((elapsed - shot.revealAt) / 1.7f) * (1 - leave));
@@ -201,6 +211,9 @@ namespace LoQueCallaste
                 if (hand) hand.SetGrip(Mathf.SmoothStep(0, 1, (elapsed - hand.gripDelay) / 1.1f) * (1 - leave));
             view.fieldOfView = Mathf.Lerp(originalFov, originalFov - shot.zoom, hold);
             if (overlay) overlay.alpha = hold;
+            float envelope=Mathf.SmoothStep(0,1,elapsed/.06f)
+                * Mathf.SmoothStep(0,1,(duration-elapsed)/.28f);
+            for(int i=0;i<previousEnvelopes.Length;i++)SetEnvelope(i,previousEnvelopes[i]*envelope);
             if (caption)
             {
                 float firstAt = shot.revealAt + .6f;
@@ -209,6 +222,8 @@ namespace LoQueCallaste
                 caption.text = elapsed < firstAt ? "" : second ? shot.secondCaption : shot.caption;
                 Color color = caption.color;
                 color.a = Mathf.SmoothStep(0, 1, (elapsed - (second ? secondAt : firstAt)) / .4f);
+                if(!second && !string.IsNullOrEmpty(shot.secondCaption))
+                    color.a*=Mathf.SmoothStep(0,1,(secondAt-elapsed)/.22f);
                 caption.color = color;
                 if (elapsed >= firstAt && !firstSpoken)
                 {
@@ -271,9 +286,14 @@ namespace LoQueCallaste
         private void PlayCue(AudioClip clip)
         {
             if (!clip) return;
-            foley.Stop();
-            foley.clip = clip;
-            foley.Play();
+            // Keep the previous handling sound's tail underneath the next detail.
+            foley.PlayOneShot(clip);
+        }
+
+        private void SetEnvelope(int index,float gain)
+        {
+            var source=PresentationSource(index);if(!source)return;
+            if(mix)mix.SetSourceEnvelope(source,gain);else source.volume=gain;
         }
 
         public void StopPresentation()
@@ -285,6 +305,7 @@ namespace LoQueCallaste
             if (foley) foley.Stop();
             if (voice) voice.Stop();
             if (textAudio) textAudio.Stop();
+            for(int i=0;i<previousEnvelopes.Length;i++)SetEnvelope(i,previousEnvelopes[i]);
             audioPaused = false;
             Array.Clear(pausedSources, 0, pausedSources.Length);
             if (shot.practical) shot.practical.intensity = 0;

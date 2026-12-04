@@ -12,6 +12,7 @@ namespace LoQueCallaste
         private Vector3 previousPosition;
         private bool lightWasOn;
         private bool sampled;
+        private JugadorMovimiento locomotion;
 
         private void OnEnable() { sampled = false; }
 
@@ -30,6 +31,7 @@ namespace LoQueCallaste
             if (!controller) return;
             Vector3 position = controller.transform.position;
             bool lightIsOn = flashlight && flashlight.isActiveAndEnabled;
+            if(Time.timeScale<=0){previousPosition=position;lightWasOn=lightIsOn;sampled=true;return;}
             if (sampled)
             {
                 if (switchAudio && lightIsOn != lightWasOn)
@@ -39,6 +41,8 @@ namespace LoQueCallaste
                 movement.y = 0;
                 if (footsteps)
                 {
+                    if(!locomotion)locomotion=controller.GetComponent<JugadorMovimiento>();
+                    footsteps.SetLocomotion(locomotion && locomotion.IsCrouched,locomotion && locomotion.enabled && locomotion.IsSprinting);
                     SchoolSurface surface = SchoolSurface.Tile;
                     Bounds body = controller.bounds;
                     if (controller.isGrounded && Physics.Raycast(
