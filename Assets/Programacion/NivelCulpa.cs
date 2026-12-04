@@ -46,4 +46,9 @@ public class NivelCulpa : MonoBehaviour
             sonidoTormento.pitch = Mathf.Min(1.3f, sonidoTormento.pitch + 0.08f);
         }
     }
+
+    void OnDestroy()
+    {
+        if (instancia == this) instancia = null;
+    }
 }

@@ -23,10 +23,23 @@ public class JugadorMovimiento : MonoBehaviour
     float rotacionVertical = 0f;
     Vector3 velocidadVertical;
     bool estaAgachado = false;
+    public bool IsCrouched => estaAgachado;
+    public bool IsSprinting { get; private set; }
+    public float Stamina01 => Mathf.Clamp01(stamina / Mathf.Max(.1f, segundosEsprint));
+    [Header("Esprint limitado")]
+    public float multiplicadorEsprint = 1.45f;
+    public float segundosEsprint = 4f;
+    public float recuperacionEsprint = .8f;
+    private float stamina;
+    private bool exhausted;
+    private Vector3 centroNormal;
+    private readonly Collider[] techo = new Collider[24];
 
     void Start()
     {
         controlador = GetComponent<CharacterController>();
+        centroNormal = controlador.center;
+        stamina = Mathf.Max(.1f, segundosEsprint);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -34,6 +47,7 @@ public class JugadorMovimiento : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale <= 0) { IsSprinting = false; return; }
         float h = 0f;
         float v = 0f;
 
@@ -48,12 +62,7 @@ public class JugadorMovimiento : MonoBehaviour
             // Agacharse (Ctrl izq)
             if (Keyboard.current.leftCtrlKey.wasPressedThisFrame)
             {
-                estaAgachado = !estaAgachado;
-                controlador.height = estaAgachado ? alturaAgachado : alturaNormal;
-
-                Vector3 posCamara = camara.localPosition;
-                posCamara.y = estaAgachado ? alturaCamaraAgachado : alturaCamaraNormal;
-                camara.localPosition = posCamara;
+                TrySetCrouched(!estaAgachado);
             }
 
             // Saltar (Espacio, solo en el suelo, no agachado)
@@ -64,8 +73,14 @@ public class JugadorMovimiento : MonoBehaviour
         }
 
         // movimiento horizontal (cambiando de SimpleMove a Move para permitir salto)
-        float velocidadActual = estaAgachado ? velocidadAgachado : velocidad;
+        if (exhausted && stamina >= segundosEsprint * .35f) exhausted = false;
+        IsSprinting = !estaAgachado && !exhausted && stamina > 0 && (h != 0 || v != 0)
+            && Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        stamina = Mathf.Clamp(stamina + (IsSprinting ? -1 : recuperacionEsprint) * Time.deltaTime, 0, Mathf.Max(.1f, segundosEsprint));
+        if (stamina <= 0) exhausted = true;
+        float velocidadActual = estaAgachado ? velocidadAgachado : velocidad * (IsSprinting ? multiplicadorEsprint : 1);
         Vector3 direccion = (transform.right * h) + (transform.forward * v);
+        direccion = Vector3.ClampMagnitude(direccion, 1);
         controlador.Move(direccion * velocidadActual * Time.deltaTime);
 
         // Aplicar gravedad y salto vertical
@@ -89,5 +104,28 @@ public class JugadorMovimiento : MonoBehaviour
 
             camara.localRotation = Quaternion.Euler(rotacionVertical, 0, 0);
         }
+    }
+
+    public bool TrySetCrouched(bool value)
+    {
+        if (!controlador) controlador = GetComponent<CharacterController>();
+        if (!controlador || !camara) return false;
+        if (!value && estaAgachado)
+        {
+            Vector3 center = transform.TransformPoint(centroNormal);
+            float radius = controlador.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+            float half = Mathf.Max(radius, alturaNormal * Mathf.Abs(transform.lossyScale.y) * .5f);
+            int count = Physics.OverlapCapsuleNonAlloc(center + Vector3.up * (half - radius), center - Vector3.up * (half - radius),
+                Mathf.Max(.05f, radius - .04f), techo, Physics.DefaultRaycastLayers & ~(1 << 31), QueryTriggerInteraction.Ignore);
+            if (count == techo.Length) return false;
+            for (int i = 0; i < count; i++) if (techo[i] && techo[i].transform != transform && !techo[i].transform.IsChildOf(transform)) return false;
+        }
+        estaAgachado = value;
+        controlador.height = value ? alturaAgachado : alturaNormal;
+        // Preserve the feet when crouching instead of dropping the capsule through the floor.
+        controlador.center = centroNormal + Vector3.up * (controlador.height - alturaNormal) * .5f;
+        Vector3 position = camara.localPosition;
+        position.y = value ? alturaCamaraAgachado : alturaCamaraNormal; camara.localPosition = position;
+        return true;
     }
 }
