@@ -29,6 +29,8 @@ La cinemática conserva los estados anteriores de cámara, HUD, movimiento, mezc
 
 El pulido de continuidad añade movimiento respiratorio suave con dos ritmos, colas de foley superpuestas y envolventes de entrada/salida sin cambiar los agarres. El fundido usa una curva suave. Al pausar el juego también se detienen el Timeline, el motivo de transición y la evolución de la mezcla; el subtítulo permanece visible y reanudar no repite su señal sonora. Las voces sintéticas siguen silenciadas por defecto.
 
+Integrado con el colegio de `main fc936a9`: se conservan las correcciones de paredes/puerta, la nueva altura del jugador, salida y fluorescente. Su sonido utiliza la categoría Ambiente, alcance 3D de 12 m y filtrado por paredes; cede volumen durante las inspecciones. La navegación se ha vuelto a hornear con los colliders actuales. `CinematicSchoolAudioSetup.RebaseSchool` permite repetir esta adaptación, con las mismas precauciones sobre rutas propias indicadas en `Creature/README.md`.
+
 ## Notas y mochila
 
 Las presentaciones están listas y se pueden ejecutar desde el menú anterior o las escenas de revisión. Su colocación narrativa definitiva en el colegio corresponde a los objetos que prepare el equipo; esta entrega no inventa ubicaciones nuevas en el mapa.

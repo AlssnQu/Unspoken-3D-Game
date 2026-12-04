@@ -55,7 +55,7 @@ namespace LoQueCallaste.Editor
                         new GameObject("Input review driver").AddComponent<CreatureReviewInputDriver>();
                         Application.runInBackground=true;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
                         var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=new Vector3(300,-.25f,300);floor.transform.localScale=new Vector3(200,.5f,200);
-                        Relocate(new Vector3(300,1.44f,300));player.transform.rotation=Quaternion.identity;
+                        Relocate(ArenaSpawn());player.transform.rotation=Quaternion.identity;
                         Physics.SyncTransforms();
                         var sources=new List<NavMeshBuildSource>();var bounds=new Bounds(new Vector3(300,1,300),new Vector3(200,8,200));
                         NavMeshBuilder.CollectSources(bounds,Physics.DefaultRaycastLayers & ~(1<<31),NavMeshCollectGeometry.PhysicsColliders,0,
@@ -74,7 +74,7 @@ namespace LoQueCallaste.Editor
                         Keys();Wait(2);break;
                     case 3:
                         Check(player.movement.Stamina01>.35f,"Reposo recupera resistencia");
-                        Relocate(new Vector3(300,1.44f,300));
+                        Relocate(ArenaSpawn());
                         Check(player.movement.TrySetCrouched(true),"Controlador admite agacharse en suelo libre");Wait(.2f);break;
                     case 4:
                         Check(player.IsCrouched,"Postura agachada se mantiene durante el movimiento");Keys();
@@ -115,6 +115,11 @@ namespace LoQueCallaste.Editor
             catch(Exception error){Debug.LogException(error);Finish(1);}
         }
         private static void Relocate(Vector3 position){var cc=player.GetComponent<CharacterController>();cc.enabled=false;player.transform.position=position;cc.enabled=true;}
+        private static Vector3 ArenaSpawn()
+        {
+            var cc=player.GetComponent<CharacterController>();
+            return new Vector3(300,cc.height*Mathf.Abs(player.transform.lossyScale.y)*.5f-player.transform.TransformVector(cc.center).y+.02f,300);
+        }
         private static void Finish(int code){if(keyboard!=null)InputSystem.RemoveDevice(keyboard);if(navigation.valid)navigation.Remove();EditorApplication.update-=Tick;EditorApplication.Exit(code);}
     }
     [DefaultExecutionOrder(-10000)]

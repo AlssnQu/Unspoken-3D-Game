@@ -156,7 +156,9 @@ namespace LoQueCallaste.Editor
         private static void BuildArena()
         {
             ai.enabled=false;player.movement.enabled=false;
-            var cc=player.GetComponent<CharacterController>();cc.enabled=false;player.transform.position=new Vector3(204,1.44f,200);cc.enabled=true;
+            var cc=player.GetComponent<CharacterController>();
+            float standingY=cc.height*Mathf.Abs(player.transform.lossyScale.y)*.5f-player.transform.TransformVector(cc.center).y+.02f;
+            cc.enabled=false;player.transform.position=new Vector3(204,standingY,200);cc.enabled=true;
             var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.name="Review floor";floor.transform.position=new Vector3(200,-.25f,200);floor.transform.localScale=new Vector3(30,.5f,30);
             wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.name="Review occlusion wall";wall.transform.position=new Vector3(200,1.5f,200);wall.transform.localScale=new Vector3(.5f,3,6);
             Physics.SyncTransforms();

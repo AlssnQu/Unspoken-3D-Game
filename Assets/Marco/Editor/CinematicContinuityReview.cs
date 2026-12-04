@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace LoQueCallaste.Editor
         private static MemoryAudioLink memory;
         private static PhoneDialogueSubtitles subtitles;
         private static SchoolAudioDirector mix;
+        private static AudioSource fluorescent;
         private static double deadline,time;
         private static float alpha,focus;
         private static int stage,checks,frame=-1,textCount;
@@ -38,9 +40,14 @@ namespace LoQueCallaste.Editor
                 {
                     case 0:
                         presentation=Object.FindFirstObjectByType<ObjectMemoryPresentation>();mix=presentation.mix;
+                        fluorescent=mix.channels.Single(c=>c!=null && c.source && c.source.clip && c.source.clip.name=="fluorescentstart").source;
+                        Check(fluorescent.spatialBlend==1 && fluorescent.maxDistance==12 && fluorescent.GetComponent<SimpleAudioOcclusion>(),"Fluorescente del equipo localizado con oclusión y alcance limitado");
+                        float previousAmbience=mix.Ambience;mix.SetAmbience(0);
+                        Check(fluorescent.volume==0,"Categoría ambiente regula también el fluorescente nuevo");mix.SetAmbience(previousAmbience);
                         mix.SetSourceEnvelope(presentation.foley,.7f);presentation.PlayNotes();
                         Check(mix.GetSourceEnvelope(presentation.foley)==0,"Entrada de foley comienza sin salto de ganancia");Wait(.4f);break;
                     case 1:
+                        Check(fluorescent.volume<.2f*mix.Master*mix.Ambience,"Fluorescente cede presencia durante la inspección");
                         Check(Mathf.Abs(mix.GetSourceEnvelope(presentation.foley)-.7f)<.001f,"Envolvente respeta la ganancia previa del canal");
                         presentation.StopPresentation();Check(Mathf.Abs(mix.GetSourceEnvelope(presentation.foley)-.7f)<.001f,"Cancelar restaura la envolvente externa");
                         mix.SetSourceEnvelope(presentation.foley,1);

@@ -1,12 +1,13 @@
 PULIDO DE AUDIO Y CINEMÁTICAS — 4 DE DICIEMBRE DE 2026
 
-Base de trabajo: f54a6f0, sobre main c7cf3cb. Conserva la criatura, su encuentro y las conexiones del equipo del PR 52.
+Base inicial f54a6f0; sincronizada posteriormente con main fc936a9 (PR 53, correcciones del colegio). Conserva la criatura, su encuentro y las conexiones del equipo del PR 52.
 - Movimiento de inspección con dos ritmos sutiles y balanceo mínimo; no se modifican mallas, poses relativas de agarre ni escala de los objetos.
 - Foley de manipulación conserva la cola del sonido anterior. Entrada de 60 ms y salida de 280 ms mediante ganancias temporales que respetan master, categoría e impactos suaves y restauran el valor externo al cancelar o terminar.
 - Fundido con curva suave y reloj de juego. Timeline, subtítulos y motivo de transición respetan la pausa; reanudar mantiene el instante narrativo y no repite el sonido del subtítulo ni finaliza el recuerdo antes de tiempo.
 - Orden explícito de actualización: pausa del recuerdo, actualización de subtítulos y señales de texto. Las voces sintéticas siguen apagadas por defecto.
-- CinematicContinuityReview.Run: 18 comprobaciones aprobadas. Las revisiones complementarias se registran en el cuerpo del PR actualizado.
-- No se reconstruye Example ni se modifican escenas, manos, modelos, Timeline del equipo o archivos de audio originales para este pulido.
+- CinematicContinuityReview.Run comprueba continuidad y las ganancias del fluorescente incorporado por el equipo. Las revisiones complementarias se registran en el cuerpo del PR actualizado.
+- No se reconstruyen las jerarquías de cinemáticas ni se modifican manos, modelos, Timeline del equipo o archivos de audio originales. La escena conserva la nueva altura del jugador, paredes, puerta, salida y fluorescente de main; se actualizan solamente navegación, ruta/HUD propios y configuración de audio del fluorescente.
+- Navegación actualizada: 444 fuentes de collider y 1485 vértices; el fluorescente usa Ambiente, alcance 3D de 12 m, Doppler desactivado y oclusión con filtro a 1800 Hz.
 
 HISTORIAL: ENTREGA DE AUDIO Y CINEMÁTICAS — 3 DE DICIEMBRE DE 2026
 
