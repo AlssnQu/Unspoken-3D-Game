@@ -1436,39 +1436,51 @@ MonoBehaviour:
   - source: {fileID: 7951066953208186341}
     bus: 0
     authoredVolume: 0.16
+    foregroundInCinematics: 0
   - source: {fileID: 5312530893675846616}
     bus: 0
     authoredVolume: 0.19
+    foregroundInCinematics: 0
   - source: {fileID: 4980949785239524231}
     bus: 0
     authoredVolume: 0.2
+    foregroundInCinematics: 0
   - source: {fileID: 0}
     bus: 1
     authoredVolume: 0.55
+    foregroundInCinematics: 0
   - source: {fileID: 0}
     bus: 1
     authoredVolume: 0.22
+    foregroundInCinematics: 0
   - source: {fileID: 2226664993477370346}
     bus: 2
     authoredVolume: 0.32
+    foregroundInCinematics: 0
   - source: {fileID: 8681535543511888501}
     bus: 1
     authoredVolume: 0.16
+    foregroundInCinematics: 0
   - source: {fileID: 5029779810834719506}
     bus: 1
     authoredVolume: 0.14
+    foregroundInCinematics: 0
   - source: {fileID: 9221628175142362052}
     bus: 1
     authoredVolume: 0.55
+    foregroundInCinematics: 0
   - source: {fileID: 7122122790079294780}
     bus: 1
     authoredVolume: 0.6
+    foregroundInCinematics: 0
   - source: {fileID: 0}
     bus: 2
     authoredVolume: 0.35
+    foregroundInCinematics: 0
   - source: {fileID: 1114460793304967558}
     bus: 2
     authoredVolume: 0.18
+    foregroundInCinematics: 0
   textures:
   - {fileID: 1455867378118981950}
   - {fileID: 5642309348524218039}
