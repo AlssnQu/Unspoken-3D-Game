@@ -32,6 +32,10 @@ Para conectar un objeto definitivo: poner collider y la etiqueta `Interactable` 
 
 ## Escenas de revisión
 
+Las inspecciones tienen entrada y salida de aceleración suave. La mochila se levanta más despacio y oscila menos que las notas; ambos objetos cierran su detalle al bajar, con un sonido discreto. Los sonidos cercanos de los objetos y los textos mantienen presencia durante el recuerdo y siguen respetando volumen general, efectos e impactos suaves.
+
+Si un menú pausa el juego con `Time.timeScale = 0`, la inspección congela sus fuentes de audio y su pose; al reanudar continúa desde el mismo punto. Cancelar o desactivar la presentación detiene sus sonidos y restaura los controles anteriores.
+
 `Assets/Marco/Scenes/ObjectCinematicsReview.unity` y `PhoneCinematicsReview.unity` conservan el decorado aislado para revisar encuadres y sonidos. Allí, **6/7/8/9** seleccionan objeto, Retroceso omite, P cambia de escena y V activa las voces sintéticas de referencia.
 
 El guion y las voces sintéticas son provisionales; están silenciadas por defecto. Los sonidos de título y frase permanecen activos y respetan el volumen de efectos. Los créditos del rig están en `Cinematics/Hands/CREDITS.txt` y los de audio en `Audio/Curated/CREDITS.md`. La fotografía ficticia y su prompt están en `Cinematics/RecuerdoEscolar-v2*`.
@@ -45,8 +49,10 @@ Las salidas `Builds`, `Library`, `Temp` y `Logs` no se deben subir. El código, 
 Con el editor cerrado, se pueden ejecutar por línea de comandos:
 
 - `LoQueCallaste.Editor.ObjectCinematicsReview.RunIntegrated`: las cuatro presentaciones sobre `Example` real.
+- `LoQueCallaste.Editor.ObjectCinematicsReview.RunPhoneIntegrated`: solo el teléfono en Example, incluyendo contacto de pulgares y dedos detrás de la carcasa.
 - `LoQueCallaste.Editor.PhoneIntegrationReview.RunIntegrated`: interacción, recuerdo y devolución de control del teléfono.
 - `LoQueCallaste.Editor.MainGameplayCinematicsReview.Run`: dependencias y primera activación de linterna; contratos de notas y mochila.
+- `LoQueCallaste.Editor.CinematicPolishReview.Run`: pausa/reanudación del audio, cancelación y niveles de efectos cercanos en Example.
 
 Usar `-batchmode -projectPath RUTA -executeMethod MÉTODO -logFile RUTA_LOG`, sin `-quit`: estas comprobaciones terminan el proceso al finalizar. Las capturas y el manifiesto de dependencias se guardan dentro de `Builds/Verification`.
 

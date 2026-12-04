@@ -21,6 +21,8 @@ namespace LoQueCallaste
             public Vector3 detailRotation;
             public Light practical;
             public AudioClip arrival, reveal;
+            public AudioClip release;
+            [Range(0, 1)] public float motionWeight = .5f;
             public AudioClip firstVoice, secondVoice;
             public CinematicHandPose[] hands;
             public float duration = 8;
@@ -63,6 +65,8 @@ namespace LoQueCallaste
         private bool previousPlayerFlashlight;
         private Vector3 detailAngles;
         private bool revealed, firstSpoken, secondSpoken;
+        private bool released, audioPaused;
+        private readonly bool[] pausedSources = new bool[3];
 
         private void OnEnable()
         {
@@ -94,7 +98,7 @@ namespace LoQueCallaste
 
         private void StartPresentation(int index)
         {
-            if (IsPlaying || !isActiveAndEnabled || !view || !foley || index < 0 || index >= shots.Length || !shots[index].model)
+            if (IsPlaying || Time.timeScale <= 0 || !isActiveAndEnabled || !view || !foley || index < 0 || index >= shots.Length || !shots[index].model)
                 return;
             if (teamPhoneDirector)
             {
@@ -107,6 +111,7 @@ namespace LoQueCallaste
             revealed = false;
             firstSpoken = false;
             secondSpoken = false;
+            released = false;
 
             originalFov = view.fieldOfView;
             previousControls = new bool[controls.Length];
@@ -143,7 +148,8 @@ namespace LoQueCallaste
             if (phoneDialogue) phoneDialogue.mute = !reviewVoicesEnabled;
             if (IsPlaying)
             {
-                if (Time.timeScale <= 0) return;
+                SetAudioPaused(Time.timeScale <= 0);
+                if (audioPaused) return;
                 elapsed += Time.deltaTime;
                 ApplyPose();
                 if (elapsed >= shots[current].duration || (keyboard != null && keyboard.backspaceKey.wasPressedThisFrame))
@@ -174,20 +180,21 @@ namespace LoQueCallaste
         {
             var shot = shots[current];
             float duration = Mathf.Max(3, shot.duration);
-            float enter = Mathf.SmoothStep(0, 1, elapsed / 1.4f);
-            float leave = Mathf.SmoothStep(0, 1, (elapsed - duration + 1.3f) / 1.3f);
+            float weight = Mathf.Clamp01(shot.motionWeight);
+            float enter = EaseMotion(elapsed / Mathf.Lerp(1.15f, 1.8f, weight));
+            float leave = EaseMotion((elapsed - duration + 1.3f) / 1.3f);
             float hold = enter * (1 - leave);
-            float breathe = Mathf.Sin(elapsed * 1.3f) * .003f;
+            float breathe = Mathf.Sin(elapsed * 1.3f) * Mathf.Lerp(.003f, .0015f, weight);
             float revealBlend = Mathf.SmoothStep(0, 1, (elapsed - shot.revealAt) / 1.6f);
             Vector3 framing = shot.framing + Vector3.up * breathe;
             shot.model.localPosition = Vector3.Lerp(new Vector3(.25f, -.85f, .9f),
                 framing, hold);
             Vector3 angles = Vector3.Lerp(new Vector3(25, -28, 12),
                 shot.restingRotation + shot.revealRotation * revealBlend, hold);
-            angles.y += Mathf.Sin(elapsed * .6f) * .7f;
+            angles.y += Mathf.Sin(elapsed * .6f) * Mathf.Lerp(.7f, .3f, weight) * hold;
             shot.model.localRotation = Quaternion.Euler(angles);
             if (shot.detail)
-                shot.detail.localRotation = Quaternion.Euler(detailAngles + shot.detailRotation * Mathf.SmoothStep(0, 1, (elapsed - shot.revealAt) / 1.7f));
+                shot.detail.localRotation = Quaternion.Euler(detailAngles + shot.detailRotation * EaseMotion((elapsed - shot.revealAt) / 1.7f) * (1 - leave));
             if (shot.practical) shot.practical.intensity = shot.beamIntensity
                 * Mathf.SmoothStep(0, 1, (elapsed - shot.revealAt) / .28f) * hold;
             foreach (var hand in shot.hands)
@@ -219,6 +226,39 @@ namespace LoQueCallaste
                 revealed = true;
                 PlayCue(shot.reveal);
             }
+            if (elapsed >= duration - 1.3f && !released)
+            {
+                released = true;
+                if (shot.release) foley.PlayOneShot(shot.release, .6f);
+            }
+        }
+
+        private static float EaseMotion(float value)
+        {
+            float t = Mathf.Clamp01(value);
+            return t * t * t * (t * (t * 6 - 15) + 10);
+        }
+
+        private AudioSource PresentationSource(int index) => index == 0 ? foley : index == 1 ? voice : textAudio;
+
+        private void SetAudioPaused(bool paused)
+        {
+            if (audioPaused == paused) return;
+            audioPaused = paused;
+            for (int i = 0; i < pausedSources.Length; i++)
+            {
+                var source = PresentationSource(i);
+                if (paused)
+                {
+                    pausedSources[i] = source && source.isPlaying;
+                    if (pausedSources[i]) source.Pause();
+                }
+                else
+                {
+                    if (source && pausedSources[i]) source.UnPause();
+                    pausedSources[i] = false;
+                }
+            }
         }
 
         private void PlayVoice(AudioClip clip)
@@ -245,6 +285,8 @@ namespace LoQueCallaste
             if (foley) foley.Stop();
             if (voice) voice.Stop();
             if (textAudio) textAudio.Stop();
+            audioPaused = false;
+            Array.Clear(pausedSources, 0, pausedSources.Length);
             if (shot.practical) shot.practical.intensity = 0;
             if (walkthroughBeam) walkthroughBeam.enabled = previousWalkthroughBeam;
             if (playerFlashlight) playerFlashlight.enabled = previousPlayerFlashlight;

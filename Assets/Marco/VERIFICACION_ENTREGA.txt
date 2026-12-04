@@ -1,5 +1,28 @@
 ENTREGA DE AUDIO Y CINEMÁTICAS — 3 DE DICIEMBRE DE 2026
 
+PULIDO POSTERIOR AL PR 46
+Base: main 4edb519, entrega anterior fusionada por AlssnQu.
+- Movimiento de entrada/salida con aceleración suave y peso diferenciado por objeto.
+- Las notas y la mochila cierran su detalle al bajar, con foley discreto de cierre.
+- Canales cercanos separados de la atenuación del entorno; respetan volumen general, efectos e impactos suaves.
+- Corregido el guardado de canales nuevos como overrides de la instancia del prefab de mezcla. Al reconstruir se eliminan referencias a fuentes destruidas.
+- Pausa/reanudación de las tres fuentes propias de inspección; cancelar en pausa no deja sonidos pendientes ni controles bloqueados.
+
+Comprobaciones de movimiento/mezcla anteriores al ajuste final de agarre, todas con salida 0:
+- CinematicPolishReview.Run: 14 comprobaciones de sincronía, mezcla, pausa y cancelación en Example.
+- ObjectCinematicsReview.Run: 89 comprobaciones. Linterna: luminancia normalizada 0.1487 encendida y 0.1238 apagada sobre la región de pasillo muestreada.
+- ObjectCinematicsReview.RunIntegrated: 86 comprobaciones y 9 de integración repetible.
+- PhoneIntegrationReview.RunIntegrated: 21 comprobaciones del flujo del teléfono del equipo.
+- MainGameplayCinematicsReview.Run: 8 comprobaciones y 293 dependencias con metadatos/GUID válidos.
+- MainScenePreservationReview.Run: 605 objetos originales del mapa conservados.
+
+Se rehizo el agarre del teléfono: muñecas a distinta altura, dedos recogidos detrás de la carcasa y pulgares que rodean los laterales antes de apoyar al frente. La sujeción se mantiene durante la entrada y salida del objeto. El rig y la longitud de sus huesos se conservan.
+Revalidación del agarre final, con salida 0: ObjectCinematicsReview.RunPhone (31 comprobaciones), RunPhoneIntegrated (31 y 9 de integración) y PhoneIntegrationReview.RunIntegrated (21). Incluye capturas en Play, puntas de los cuatro dedos detrás de la carcasa, pad de cada pulgar al frente y muestreo de su cadena ósea fuera del volumen de la carcasa. Esta comprobación de centros de huesos complementa la inspección visual; no es una prueba exhaustiva de todas las intersecciones de la malla.
+Compilación final del juego del equipo y de la demo de cinemáticas aprobadas después de corregir el agarre, con salida 0. Salidas: Builds/Unspoken-Windows/Unspoken.exe y Builds/RevisionCinematicas/Unspoken-Cinematicas.exe. Los ejecutables no se versionan.
+Las voces sintéticas siguen siendo referencias silenciadas por defecto; esta revisión no las sustituye por actuación humana. Notas y mochila siguen pendientes de ubicación narrativa definitiva por el equipo.
+
+HISTORIAL DE LA ENTREGA ANTERIOR
+
 Unity: 6000.3.23f1.
 Base del equipo: origin/main 44c5de9 (incluye los cambios de IA del PR 45).
 Commit de integración comprobado en checkout limpio: cc89843.
